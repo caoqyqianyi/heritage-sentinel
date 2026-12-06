@@ -1,0 +1,109 @@
+{
+  "id": "djenne",
+  "name": "Old Towns of Djenn\u00e9",
+  "country": "Mali",
+  "lon": -4.5553,
+  "lat": 13.9061,
+  "hazard": "Riverine flood",
+  "hazard_class": "flood",
+  "event": "Bani River flood, Sep 2023",
+  "inscribed": 1988,
+  "criteria": [
+    "iii",
+    "iv"
+  ],
+  "epochs": [
+    {
+      "key": "pre",
+      "scene": "S2A_30PUA_20230621_0_L2A",
+      "date": "2023-06-21",
+      "cloud_pct": 0.59,
+      "water_km2": 8.28,
+      "water_pct": 1.21,
+      "ndvi_mean": 0.178,
+      "valid_pct": 100.0,
+      "mndwi_threshold": -0.08,
+      "core_water_pct": 0.02
+    },
+    {
+      "key": "during",
+      "scene": "S2B_30PUA_20230924_0_L2A",
+      "date": "2023-09-24",
+      "cloud_pct": 2.321,
+      "water_km2": 178.34,
+      "water_pct": 26.1,
+      "ndvi_mean": 0.433,
+      "valid_pct": 100.0,
+      "mndwi_threshold": -0.08,
+      "core_water_pct": 28.53
+    },
+    {
+      "key": "post",
+      "scene": "S2B_30PUA_20231113_0_L2A",
+      "date": "2023-11-13",
+      "cloud_pct": 0.0,
+      "water_km2": 14.52,
+      "water_pct": 2.12,
+      "ndvi_mean": 0.52,
+      "valid_pct": 100.0,
+      "mndwi_threshold": 0.043,
+      "core_water_pct": 3.42
+    }
+  ],
+  "change": {
+    "water_gain_km2": 170.19,
+    "water_loss_km2": 0.15,
+    "residual_water_km2": 7.78,
+    "core_gain_km2": 2.014,
+    "core_water_change_pct": 28.5,
+    "changed_surface_pct": 24.93,
+    "shared_valid_pct": 100.0,
+    "core_km2": 7.07,
+    "classes": [
+      {
+        "id": 0,
+        "label": "recovering",
+        "share_pct": 51.1,
+        "ndvi_pre": 0.168,
+        "ndvi_post": 0.741,
+        "mndwi": -0.121
+      },
+      {
+        "id": 1,
+        "label": "vegetation stress",
+        "share_pct": 30.8,
+        "ndvi_pre": 0.148,
+        "ndvi_post": 0.261,
+        "mndwi": -0.423
+      },
+      {
+        "id": 2,
+        "label": "inundated",
+        "share_pct": 2.3,
+        "ndvi_pre": 0.009,
+        "ndvi_post": -0.761,
+        "mndwi": 0.581
+      },
+      {
+        "id": 3,
+        "label": "recovering",
+        "share_pct": 15.8,
+        "ndvi_pre": 0.291,
+        "ndvi_post": 0.489,
+        "mndwi": -0.513
+      }
+    ]
+  },
+  "scenes": {
+    "pre": "S2A_30PUA_20230621_0_L2A",
+    "during": "S2B_30PUA_20230924_0_L2A",
+    "post": "S2B_30PUA_20231113_0_L2A"
+  },
+  "analysis_bbox": [
+    -4.6853,
+    13.7961,
+    -4.4253,
+    14.0161
+  ],
+  "resolution_m": 10.0
+}

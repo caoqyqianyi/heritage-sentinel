@@ -1,0 +1,109 @@
+{
+  "id": "mohenjodaro",
+  "name": "Mohenjo-daro",
+  "country": "Pakistan",
+  "lon": 68.1386,
+  "lat": 27.3294,
+  "hazard": "Riverine flood",
+  "hazard_class": "flood",
+  "event": "Indus monsoon floods, Aug\u2013Sep 2022",
+  "inscribed": 1980,
+  "criteria": [
+    "ii",
+    "iii"
+  ],
+  "epochs": [
+    {
+      "key": "pre",
+      "scene": "S2B_42RVR_20220607_0_L2A",
+      "date": "2022-06-07",
+      "cloud_pct": 0.094,
+      "water_km2": 11.03,
+      "water_pct": 1.76,
+      "ndvi_mean": 0.145,
+      "valid_pct": 100.0,
+      "mndwi_threshold": -0.034,
+      "core_water_pct": 0.0
+    },
+    {
+      "key": "during",
+      "scene": "S2B_42RVR_20220905_0_L2A",
+      "date": "2022-09-05",
+      "cloud_pct": 0.013,
+      "water_km2": 330.54,
+      "water_pct": 52.85,
+      "ndvi_mean": 0.033,
+      "valid_pct": 100.0,
+      "mndwi_threshold": 0.228,
+      "core_water_pct": 23.67
+    },
+    {
+      "key": "post",
+      "scene": "S2A_42RVR_20221030_0_L2A",
+      "date": "2022-10-30",
+      "cloud_pct": 0.017,
+      "water_km2": 99.0,
+      "water_pct": 15.83,
+      "ndvi_mean": 0.267,
+      "valid_pct": 100.0,
+      "mndwi_threshold": 0.13,
+      "core_water_pct": 9.97
+    }
+  ],
+  "change": {
+    "water_gain_km2": 319.81,
+    "water_loss_km2": 0.32,
+    "residual_water_km2": 90.62,
+    "core_gain_km2": 1.672,
+    "core_water_change_pct": 23.7,
+    "changed_surface_pct": 51.18,
+    "shared_valid_pct": 100.0,
+    "core_km2": 7.07,
+    "classes": [
+      {
+        "id": 0,
+        "label": "recovering",
+        "share_pct": 7.7,
+        "ndvi_pre": 0.353,
+        "ndvi_post": 0.475,
+        "mndwi": 0.01
+      },
+      {
+        "id": 1,
+        "label": "inundated",
+        "share_pct": 43.1,
+        "ndvi_pre": 0.119,
+        "ndvi_post": -0.005,
+        "mndwi": 0.655
+      },
+      {
+        "id": 2,
+        "label": "vegetation stress",
+        "share_pct": 25.1,
+        "ndvi_pre": 0.153,
+        "ndvi_post": 0.231,
+        "mndwi": -0.047
+      },
+      {
+        "id": 3,
+        "label": "recovering",
+        "share_pct": 24.1,
+        "ndvi_pre": 0.118,
+        "ndvi_post": 0.728,
+        "mndwi": -0.075
+      }
+    ]
+  },
+  "scenes": {
+    "pre": "S2B_42RVR_20220607_0_L2A",
+    "during": "S2B_42RVR_20220905_0_L2A",
+    "post": "S2A_42RVR_20221030_0_L2A"
+  },
+  "analysis_bbox": [
+    68.0086,
+    27.2194,
+    68.2686,
+    27.4394
+  ],
+  "resolution_m": 10.0
+}

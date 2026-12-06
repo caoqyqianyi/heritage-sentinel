@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heritage Sentinel — water, heritage and the 10-metre view</title>
+<meta name="description" content="An open geospatial observatory for World Heritage properties under water-related hazard: Copernicus Sentinel-2, a GeoAI change layer, and interactive 3D reconstructions of sites before, during and after a disaster.">
+<meta name="theme-color" content="#0a0e11">
+<meta property="og:title" content="Heritage Sentinel">
+<meta property="og:description" content="Open satellite monitoring and 3D reconstruction for World Heritage under water-related hazard.">
+<meta property="og:type" content="website">
+<link rel="preload" href="assets/css/style.css" as="style">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e11'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d8b98a' stroke-width='1.2'/%3E%3Cpath d='M7 19c4-3 7 3 11 0s5 1 7-1' fill='none' stroke='%234f9fcb' stroke-width='1.6'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ============================================================ masthead -->
+<header class="masthead" id="masthead">
+  <a class="brand" href="#top" aria-label="Heritage Sentinel — home">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="10.5" fill="none" stroke="#d8b98a" stroke-width="1"/>
+      <path d="M4 18.5c4.5-3.2 7.5 2.6 11.5-.3s4.8 1.2 12.5-1.6" fill="none" stroke="#4f9fcb" stroke-width="1.7"/>
+      <circle cx="16" cy="16" r="1.6" fill="#d8b98a"/>
+    </svg>
+    <span class="brand-name">Heritage <b>Sentinel</b></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#atlas">Atlas</a>
+    <a href="#sites">Sites</a>
+    <a href="#analysis">Analysis</a>
+    <a href="#method">Method</a>
+    <a href="#relevance">Brief</a>
+  </nav>
+  <div class="chips">
+    <span class="chip live">Sentinel-2 L2A</span>
+    <span class="chip">10 m</span>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================================================================ hero -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <div class="eyebrow">Open geospatial observatory</div>
+    <h1 class="title" id="hero-title">What water takes from a city, and what it <em>leaves behind</em>.</h1>
+    <p class="lede">
+      Four World Heritage properties, twelve Copernicus passes, one question: what does a disaster
+      actually look like from 786 km up? <strong>Heritage Sentinel</strong> pairs satellite change
+      detection with 3D reconstruction so the before, the during and the after can be read in the
+      same frame.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="#sites">
+        Open the sites
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>
+      </a>
+      <a class="btn" href="#atlas">Screen the atlas</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="n" data-count="1114">—</div><div class="k">properties screened</div></div>
+      <div><div class="n" data-count="4">—</div><div class="k">instrumented sites</div></div>
+      <div><div class="n" data-count="12">—</div><div class="k">satellite scenes</div></div>
+      <div><div class="n" data-count="10" data-suffix=" m">—</div><div class="k">ground resolution</div></div>
+    </div>
+  </div>
+  <div class="hero-canvas" id="globe" aria-hidden="true">
+    <div class="globe-label">1,114 properties · 5 exposure archetypes · drag to rotate</div>
+  </div>
+</section>
+
+<!-- =============================================================== steps -->
+<section aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">01 — Instrument</span>
+        <h2 id="how-title">Three steps, no proprietary data.</h2>
+      </div>
+      <p>
+        Every layer here can be rebuilt from a public endpoint with the scripts in this repository.
+        No imagery account, no licence server, no black box: the same three moves a national
+        heritage agency could run on its own laptop.
+      </p>
+    </div>
+
+    <div class="steps reveal">
+      <article class="step">
+        <span class="idx">01 / ACQUIRE</span>
+        <h3>Pull the passes</h3>
+        <p>Sentinel-2 L2A surface reflectance, queried through a public STAC catalogue and read
+          window-by-window straight from cloud-optimised GeoTIFFs.</p>
+        <ul>
+          <li><span>Source</span><span>Earth Search / AWS</span></li>
+          <li><span>Bands</span><span>B02 B03 B04 B08 B11 B12</span></li>
+          <li><span>Grid</span><span>one 10 m raster per site</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <span class="idx">02 / DETECT</span>
+        <h3>Separate water from everything else</h3>
+        <p>A per-scene Otsu threshold on MNDWI, cleaned with morphology, then a K-Means pass over a
+          four-dimensional change stack to sort surfaces into inundated, stressed and recovered.</p>
+        <ul>
+          <li><span>Indices</span><span>NDVI · MNDWI · NDBI</span></li>
+          <li><span>Threshold</span><span>Otsu, re-estimated per scene</span></li>
+          <li><span>Classes</span><span>K-Means, k = 4</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <span class="idx">03 / RECONSTRUCT</span>
+        <h3>Build the place back up</h3>
+        <p>Terrain from Copernicus DEM, textures from the satellite passes, monument massing as
+          schematic volumes. Assembled once in Blender, shipped to the browser as glTF-ready geometry.</p>
+        <ul>
+          <li><span>Relief</span><span>Copernicus DEM GLO-30</span></li>
+          <li><span>Renderer</span><span>three.js, WebGL</span></li>
+          <li><span>Authoring</span><span>Blender 4.x (bpy)</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== atlas -->
+<section id="atlas" aria-labelledby="atlas-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">02 — Screen</span>
+        <h2 id="atlas-title">Where the water will arrive first.</h2>
+      </div>
+      <p>
+        A first-order exposure index over the whole inventory, built from three open proxies:
+        distance to the coast, distance to a major river, and ground elevation. It is a triage
+        layer, not a risk assessment — the difference matters, and the method says why.
+      </p>
+    </div>
+
+    <div class="atlas-shell reveal">
+      <aside class="atlas-rail">
+        <div class="rail-block">
+          <p class="rail-title">Search</p>
+          <input class="search" id="atlas-search" type="search" placeholder="Site or country…" aria-label="Search properties">
+        </div>
+        <div class="rail-block">
+          <p class="rail-title">Exposure archetype</p>
+          <div id="atlas-facets"></div>
+        </div>
+        <div class="rail-block">
+          <p class="rail-title">Minimum index</p>
+          <div class="range-row">
+            <input type="range" id="atlas-threshold" min="0" max="80" value="0" step="5" aria-label="Minimum exposure index">
+            <span class="range-val" id="atlas-threshold-val">0</span>
+          </div>
+          <p class="rail-title" style="margin-top:22px">Visible</p>
+          <div class="mono" id="atlas-count" style="color:var(--ink-2)">—</div>
+        </div>
+        <div class="rail-block">
+          <p class="rail-title">Reading the map</p>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6;margin:0">
+            Dot size follows the exposure index; colour follows the archetype. Scroll to zoom,
+            drag to pan, click a property to inspect it.
+          </p>
+        </div>
+      </aside>
+
+      <div class="atlas-stage" id="atlas-stage">
+        <canvas id="atlas-canvas"></canvas>
+        <svg class="compass" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(232,226,214,.25)" stroke-width=".8"/>
+          <path d="M30 9l4.5 17.5L30 24l-4.5 2.5z" fill="#d8b98a"/>
+          <path d="M30 51l-4.5-17.5L30 36l4.5-2.5z" fill="rgba(232,226,214,.3)"/>
+          <text x="30" y="6" text-anchor="middle" font-size="6" fill="rgba(232,226,214,.5)" font-family="monospace">N</text>
+        </svg>
+        <div class="atlas-meta">
+          <span>Equal Earth graticule</span>
+          <span id="atlas-scale">— km</span>
+        </div>
+      </div>
+
+      <aside class="atlas-side">
+        <div id="atlas-detail" class="detail-empty">
+          Select a property on the map to read its exposure profile. The four instrumented sites
+          are marked in sand.
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================== sites -->
+<section id="sites" aria-labelledby="sites-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">03 — Reconstruct</span>
+        <h2 id="sites-title">Four sites, read three times.</h2>
+      </div>
+      <p>
+        Each chapter holds a matched pair of observations — the same ground, the same month, three
+        different states of water — plus a terrain model you can orbit. Move the timeline and the
+        water surface follows the elevation actually measured in the scene.
+      </p>
+    </div>
+
+    <!-- 01 ---------------------------------------------------------------->
+    <article class="site" data-site="mohenjodaro" id="site-mohenjodaro">
+      <header class="site-head">
+        <div>
+          <span class="num">Site 01 / 04</span>
+          <h3>Mohenjo-daro</h3>
+          <div class="sub">
+            <span>Pakistan</span><span>27.329°N 68.139°E</span>
+            <span>Inscribed 1980</span><span class="hazard">Riverine flood</span>
+          </div>
+        </div>
+        <p class="mono" style="max-width:32ch;text-align:right;color:var(--muted)">
+          Indus monsoon floods, August–September 2022
+        </p>
+      </header>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="viewer-img" data-viewer>
+            <img data-layer="pre" alt="Sentinel-2 true colour, pre-event" src="data/imagery/mohenjodaro_pre.jpg">
+            <img data-layer="during" alt="Sentinel-2 true colour, during the flood" src="data/imagery/mohenjodaro_during.jpg">
+            <img data-layer="post" alt="Sentinel-2 true colour, after the flood" src="data/imagery/mohenjodaro_post.jpg">
+            <img class="overlay" data-mask="water" alt="Water mask overlay" src="data/imagery/mohenjodaro_during_mask.png" hidden>
+            <img class="overlay" data-mask="change" alt="Change classification overlay" src="data/imagery/mohenjodaro_change.png" hidden>
+            <div class="hud" data-hud>—</div>
+            <div class="hud right" data-date>—</div>
+            <div class="layer-tools">
+              <button data-overlay="none" aria-pressed="true">Imagery</button>
+              <button data-overlay="water" aria-pressed="false">Water</button>
+              <button data-overlay="change" aria-pressed="false">Change</button>
+            </div>
+          </div>
+          <div class="epoch-tabs" role="tablist" aria-label="Observation epoch">
+            <button role="tab" data-epoch="pre">Before</button>
+            <button role="tab" data-epoch="during" aria-selected="true">During</button>
+            <button role="tab" data-epoch="post">After</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="diorama" data-diorama>
+            <span class="badge3d">3D · terrain from Copernicus DEM</span>
+            <span class="hint">drag to orbit · scroll to zoom</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head">
+              <span class="lbl">Water surface</span>
+              <span class="val" data-waterval>—</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" data-timeline aria-label="Timeline: before, during, after">
+            <div class="tl-marks"><span>before</span><span>during</span><span>after</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figures" data-figures></div>
+
+      <div class="note">
+        <div>
+          <p>The largest city of the Indus Valley Civilisation, abandoned around 1900 BCE and
+            excavated from 1922. Its fired-brick streets, drains and Great Bath sit on a low mound
+            inside the Indus floodplain — which is exactly why the water finds it.</p>
+          <p>In the September pass the Indus and its irrigation channels occupy most of the frame;
+            inside the 1.5 km core around the citadel the change is smaller but not zero. Bare
+            brick surfaces rewet quickly, and a single season of standing water is enough to start
+            the salt cycle that destroys fired brick from the inside.</p>
+        </div>
+        <div class="nbs">
+          <h4>What a nature-based response looks like</h4>
+          <p>Floodplain reconnection upstream, so the river has somewhere to go before it reaches
+            the mound; a vegetated buffer strip against the western bund; and drainage that lets
+            the core shed water instead of holding it. Green infrastructure, not a higher wall.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 ---------------------------------------------------------------->
+    <article class="site is-flipped" data-site="chanchan" id="site-chanchan">
+      <header class="site-head">
+        <div>
+          <span class="num">Site 02 / 04</span>
+          <h3>Chan Chan</h3>
+          <div class="sub">
+            <span>Peru</span><span>8.105°S 79.075°W</span>
+            <span>Inscribed 1986</span><span class="hazard">Coastal El Niño · mudflow</span>
+          </div>
+        </div>
+        <p class="mono" style="max-width:32ch;text-align:right;color:var(--muted)">
+          El Niño Costero, March 2017 · sampled 3 weeks late
+        </p>
+      </header>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="viewer-img" data-viewer>
+            <img data-layer="pre" alt="Sentinel-2 true colour, pre-event" src="data/imagery/chanchan_pre.jpg">
+            <img data-layer="during" alt="Sentinel-2 true colour, during the flood" src="data/imagery/chanchan_during.jpg">
+            <img data-layer="post" alt="Sentinel-2 true colour, after the flood" src="data/imagery/chanchan_post.jpg">
+            <img class="overlay" data-mask="water" alt="Water mask overlay" src="data/imagery/chanchan_during_mask.png" hidden>
+            <img class="overlay" data-mask="change" alt="Change classification overlay" src="data/imagery/chanchan_change.png" hidden>
+            <div class="hud" data-hud>—</div>
+            <div class="hud right" data-date>—</div>
+            <div class="layer-tools">
+              <button data-overlay="none" aria-pressed="true">Imagery</button>
+              <button data-overlay="water" aria-pressed="false">Water</button>
+              <button data-overlay="change" aria-pressed="false">Change</button>
+            </div>
+          </div>
+          <div class="epoch-tabs" role="tablist" aria-label="Observation epoch">
+            <button role="tab" data-epoch="pre">Before</button>
+            <button role="tab" data-epoch="during" aria-selected="true">During</button>
+            <button role="tab" data-epoch="post">After</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="diorama" data-diorama>
+            <span class="badge3d">3D · terrain from Copernicus DEM</span>
+            <span class="hint">drag to orbit · scroll to zoom</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head">
+              <span class="lbl">Water surface</span>
+              <span class="val" data-waterval>—</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" data-timeline aria-label="Timeline: before, during, after">
+            <div class="tl-marks"><span>before</span><span>during</span><span>after</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figures" data-figures></div>
+
+      <div class="note">
+        <div>
+          <p>The Chimú capital, and the largest adobe city in the Americas. Rain is rare enough on
+            this coast that the architecture was never designed for it; when El Niño sends warm
+            water south, the walls simply dissolve.</p>
+          <p>This is the chapter that keeps the other three honest. The nearest usable pass after the
+            March 2017 peak fell on 7 April — three weeks late — and it finds no open water at all:
+            38.1% of the window classified as water before the event, 38.1% after. That share is the
+            Pacific, not a flood. The huaicos of El Niño Costero move as mud and debris, not as
+            standing water, and a mudflow at 10 m looks like wet ground. An optical index that
+            reports "no change" here is not wrong; it is answering a narrower question than the one
+            a site manager is asking.</p>
+            over exposed adobe. Hybrid: the ditch is traditional, the sensor that triggers it is not.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 03 ---------------------------------------------------------------->
+    <article class="site" data-site="timbuktu" id="site-timbuktu">
+      <header class="site-head">
+        <div>
+          <span class="num">Site 03 / 04</span>
+          <h3>Timbuktu</h3>
+          <div class="sub">
+            <span>Mali</span><span>16.773°N 3.005°W</span>
+            <span>Inscribed 1988</span><span class="hazard">Riverine flood</span>
+          </div>
+        </div>
+        <p class="mono" style="max-width:32ch;text-align:right;color:var(--muted)">
+          Niger River flood, September 2023
+        </p>
+      </header>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="viewer-img" data-viewer>
+            <img data-layer="pre" alt="Sentinel-2 true colour, pre-event" src="data/imagery/timbuktu_pre.jpg">
+            <img data-layer="during" alt="Sentinel-2 true colour, during the flood" src="data/imagery/timbuktu_during.jpg">
+            <img data-layer="post" alt="Sentinel-2 true colour, after the flood" src="data/imagery/timbuktu_post.jpg">
+            <img class="overlay" data-mask="water" alt="Water mask overlay" src="data/imagery/timbuktu_during_mask.png" hidden>
+            <img class="overlay" data-mask="change" alt="Change classification overlay" src="data/imagery/timbuktu_change.png" hidden>
+            <div class="hud" data-hud>—</div>
+            <div class="hud right" data-date>—</div>
+            <div class="layer-tools">
+              <button data-overlay="none" aria-pressed="true">Imagery</button>
+              <button data-overlay="water" aria-pressed="false">Water</button>
+              <button data-overlay="change" aria-pressed="false">Change</button>
+            </div>
+          </div>
+          <div class="epoch-tabs" role="tablist" aria-label="Observation epoch">
+            <button role="tab" data-epoch="pre">Before</button>
+            <button role="tab" data-epoch="during" aria-selected="true">During</button>
+            <button role="tab" data-epoch="post">After</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="diorama" data-diorama>
+            <span class="badge3d">3D · terrain from Copernicus DEM</span>
+            <span class="hint">drag to orbit · scroll to zoom</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head">
+              <span class="lbl">Water surface</span>
+              <span class="val" data-waterval>—</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" data-timeline aria-label="Timeline: before, during, after">
+            <div class="tl-marks"><span>before</span><span>during</span><span>after</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figures" data-figures></div>
+
+      <div class="note">
+        <div>
+          <p>Three earthen mosques — Djinguereber, Sankore, Sidi Yahya — and a city that was for
+            four centuries the southern terminus of the trans-Saharan book trade. The architecture
+            is mud plaster over a timber frame, repaired annually by the community that owns it.</p>
+          <p>In September 2023 the Niger pushed into its floodplain north of the city. The scene
+            shows the channel widening and the low ground between the river and the urban edge
+            filling first — which is also where the access roads run.</p>
+        </div>
+        <div class="nbs">
+          <h4>What a nature-based response looks like</h4>
+          <p>Riverbank re-vegetation and permeable floodplain buffers to slow the rise, raised
+            plinths and relocated manuscript stores, and a flood early-warning link from the
+            upstream gauge to the masons' collective that does the annual re-plastering.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 04 ---------------------------------------------------------------->
+    <article class="site" data-site="djenne" id="site-djenne">
+      <header class="site-head">
+        <div>
+          <span class="num">Site 04 / 04</span>
+          <h3>Djenné</h3>
+          <div class="sub">
+            <span>Mali</span><span>13.906°N 4.555°W</span>
+            <span>Inscribed 1988</span><span class="hazard">Riverine flood</span>
+          </div>
+        </div>
+        <p class="mono" style="max-width:32ch;text-align:right;color:var(--muted)">
+          Bani river floods, September 2023
+        </p>
+      </header>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="viewer-img" data-viewer>
+            <img data-layer="pre" alt="Sentinel-2 true colour, pre-event" src="data/imagery/djenne_pre.jpg">
+            <img data-layer="during" alt="Sentinel-2 true colour, during the flood" src="data/imagery/djenne_during.jpg">
+            <img data-layer="post" alt="Sentinel-2 true colour, after the flood" src="data/imagery/djenne_post.jpg">
+            <img class="overlay" data-mask="water" alt="Water mask overlay" src="data/imagery/djenne_during_mask.png" hidden>
+            <img class="overlay" data-mask="change" alt="Change classification overlay" src="data/imagery/djenne_change.png" hidden>
+            <div class="hud" data-hud>—</div>
+            <div class="hud right" data-date>—</div>
+            <div class="layer-tools">
+              <button data-overlay="none" aria-pressed="true">Imagery</button>
+              <button data-overlay="water" aria-pressed="false">Water</button>
+              <button data-overlay="change" aria-pressed="false">Change</button>
+            </div>
+          </div>
+          <div class="epoch-tabs" role="tablist" aria-label="Observation epoch">
+            <button role="tab" data-epoch="pre">Before</button>
+            <button role="tab" data-epoch="during" aria-selected="true">During</button>
+            <button role="tab" data-epoch="post">After</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-media">
+        <div class="viewer">
+          <div class="diorama" data-diorama>
+            <span class="badge3d">3D · terrain from Copernicus DEM</span>
+            <span class="hint">drag to orbit · scroll to zoom</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head">
+              <span class="lbl">Water surface</span>
+              <span class="val" data-waterval>—</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" data-timeline aria-label="Timeline: before, during, after">
+            <div class="tl-marks"><span>before</span><span>during</span><span>after</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figures" data-figures></div>
+
+      <div class="note">
+        <div>
+          <p>Djenné sits on the inland delta of the Niger, on a low mound between the Bani and the
+            floodplain that fills every wet season. Its Great Mosque is the largest earth-built
+            structure in the world, held together by an annual re-plastering — the <em>crépissage</em> —
+            that the whole town performs each spring.</p>
+          <p>The September 2023 pass shows the strongest water signal of the four: a fifth of the
+            analysis window under water, and a thirty-point jump inside the 1.5 km core. Mud
+            architecture does not fail by being rained on; it fails when the base stays saturated for
+            weeks, which is precisely what this pass records.</p>
+        </div>
+        <div class="nbs">
+          <h4>What a nature-based response looks like</h4>
+          <p>Upstream retention in the Bani's side channels to flatten the peak, a vegetated bank
+            buffer through the town's western approach to slow the front, and raised plinths plus a
+            drainage corridor under the mosque's south face so the base can dry between events.
+            The re-plastering calendar is itself an adaptation instrument — it just needs a forecast
+            attached to it.</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- =========================================================== analysis -->
+<section id="analysis" aria-labelledby="analysis-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">04 — Quantify</span>
+        <h2 id="analysis-title">Reading the numbers honestly.</h2>
+      </div>
+      <p>
+        Three views of the same evidence: how much water each site holds across the three passes,
+        what kind of surface change produced it, and how the four sites sit inside the wider
+        exposure distribution.
+      </p>
+    </div>
+
+    <div class="chart-grid reveal">
+      <div class="card">
+        <h4>Water extent</h4>
+        <p class="cap">Share of the 13 km window classified as water, per pass.</p>
+        <div id="chart-water"></div>
+      </div>
+      <div class="card">
+        <h4>Change composition</h4>
+        <p class="cap">Area that gained water, lost water, or stayed inundated after the event.</p>
+        <div id="chart-change"></div>
+      </div>
+      <div class="card wide">
+        <h4>Exposure distribution</h4>
+        <p class="cap">All screened properties by composite index, split by archetype. The four instrumented sites are marked.</p>
+        <div id="chart-hist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== method -->
+<section id="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">05 — Method</span>
+        <h2 id="method-title">What this can and cannot see.</h2>
+      </div>
+      <p>
+        A 10 m optical pixel records reflectance, not damage. Everything below is a proxy, and the
+        limits are listed in the same place as the claims so nobody has to guess which is which.
+      </p>
+    </div>
+
+    <div class="method-grid">
+      <div>
+        <h3>The pipeline</h3>
+        <ol class="method-list">
+          <li><span class="i">00</span><div><b>Inventory</b><span>1,114 properties with coordinates, elevation, distance to coast and river, pulled from Wikidata + Copernicus DEM + Natural Earth.</span></div></li>
+          <li><span class="i">01</span><div><b>Acquisition</b><span>Three epochs per site chosen by cloud cover <em>and</em> tile coverage, then warped onto one 10 m grid so passes are comparable pixel for pixel.</span></div></li>
+          <li><span class="i">02</span><div><b>Change detection</b><span>MNDWI with a per-scene Otsu threshold, morphological cleanup, then K-Means over a four-band change stack.</span></div></li>
+          <li><span class="i">03</span><div><b>Screening</b><span>Composite exposure index plus a Gaussian mixture for archetypes. Screening, not assessment.</span></div></li>
+          <li><span class="i">04</span><div><b>Reconstruction</b><span>DEM terrain, satellite texture, schematic massing; water level estimated from the elevation of classified water pixels.</span></div></li>
+        </ol>
+
+        <h3 style="margin-top:42px">Data provenance</h3>
+        <table class="provenance">
+          <thead><tr><th>Layer</th><th>Source</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td>Sentinel-2 L2A</td><td>Copernicus, via Earth Search STAC / AWS open data</td><td>true colour, indices, water masks</td></tr>
+            <tr><td>Copernicus DEM GLO-30</td><td>Copernicus DEM, public COG</td><td>terrain, water surface elevation</td></tr>
+            <tr><td>Natural Earth 1:110m</td><td>Natural Earth</td><td>coast and river distance</td></tr>
+            <tr><td>World Heritage inventory</td><td>Wikidata (P1435 = Q9259)</td><td>property list and coordinates</td></tr>
+            <tr><td>Basemap</td><td>Natural Earth land polygons</td><td>atlas geometry</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="limits">
+          <h4>Limits, stated plainly</h4>
+          <ul>
+            <li><b>No structural damage.</b> 10 m pixels cannot resolve a cracked wall, a lost roof or a looted store. The change classes describe water and vegetation, nothing else.</li>
+            <li><b>Water is seasonal.</b> A monsoon pass is not automatically a flood. Where the baseline is a dry month, part of the "gain" is the normal seasonal cycle; the post-event pass is what separates the two.</li>
+            <li><b>Optical sensors lose the worst weeks.</b> Storm peaks are cloudy by definition. Two candidate sites were dropped from this build because no cloud-free pass existed during the event — that is a real operational constraint, not a footnote.</li>
+            <li><b>The index is not a risk model.</b> Four proxies, three of them static. No hazard frequency, no exposure of people, no vulnerability of fabric. Treat it as a shortlist generator.</li>
+            <li><b>Massing is schematic.</b> Monument volumes are indicative, sized from published descriptions, and are not a survey. Terrain and imagery are measured; the buildings are a reading aid.</li>
+            <li><b>Coordinates are centroids.</b> A large property is one point in the atlas; the site-core ring is 1.5 km, which suits a mound or a walled town and not a 200 km cultural landscape.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ relevance -->
+<section id="relevance" aria-labelledby="rel-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">06 — Brief</span>
+        <h2 id="rel-title">Why this exists at all.</h2>
+      </div>
+      <p>
+        This is a working prototype rather than a demo reel: each of its four parts maps onto one
+        of the workstreams in the consultancy — readiness framing, digital-hub curation, climate
+        finance preparation, and the technical reporting that holds them together.
+      </p>
+    </div>
+
+    <div class="steps reveal">
+      <article class="step">
+        <span class="idx">NBS READINESS</span>
+        <h3>A framework you can point at</h3>
+        <p>Each site carries a hazard, an exposure reading and a candidate green-grey response, in
+          the same schema. Scale that schema to a national self-assessment and the columns are
+          already there.</p>
+        <ul>
+          <li><span>Unit of analysis</span><span>asset + hazard + measure</span></li>
+          <li><span>Scoring</span><span>transparent, reproducible</span></li>
+          <li><span>Output</span><span>readiness matrix</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <span class="idx">DIGITAL INNOVATION HUB</span>
+        <h3>Curation as a method</h3>
+        <p>A tool entry is only useful if it states what it measures, at what resolution, with what
+          licence and what failure mode. Every layer in this stack is documented that way — the
+          pattern the hub needs for its own catalogue.</p>
+        <ul>
+          <li><span>Metadata</span><span>source · resolution · licence</span></li>
+          <li><span>Quality</span><span>stated limits, not marketing</span></li>
+          <li><span>Engagement</span><span>interaction events, exportable</span></li>
+        </ul>
+      </article>
+      <article class="step">
+        <span class="idx">CLIMATE FINANCE</span>
+        <h3>Evidence a concept note can cite</h3>
+        <p>Adaptation Fund and GCF proposals need a baseline, a hazard trend and a measurable
+          result. Repeatable satellite baselines are the cheapest credible way to supply the
+          first and the third.</p>
+        <ul>
+          <li><span>Baseline</span><span>3 epochs, one grid</span></li>
+          <li><span>Indicator</span><span>inundation extent</span></li>
+          <li><span>Cost</span><span>open data, no licence</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- =============================================================== footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5>Heritage Sentinel</h5>
+        <p style="max-width:38ch">An open geospatial observatory for World Heritage under
+          water-related hazard. Built as a portfolio piece for disaster risk reduction and
+          digital innovation work; not an official UNESCO product.</p>
+      </div>
+      <div>
+        <h5>Rebuild it</h5>
+        <ul>
+          <li><a href="https://github.com/" rel="noopener">Repository</a></li>
+          <li><a href="docs/METHOD.md">Method note</a></li>
+          <li><a href="docs/DATA_SOURCES.md">Data sources</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Stack</h5>
+        <ul>
+          <li>Copernicus Sentinel-2 L2A</li>
+          <li>rasterio · scikit-learn</li>
+          <li>three.js · Blender</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>CC BY 4.0 — data © Copernicus / ESA, Natural Earth, Wikidata contributors</span>
+      <span id="build-stamp">—</span>
+    </div>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }
+</script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

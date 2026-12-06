@@ -1,0 +1,18 @@
+# virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# data: everything large is downloaded, not committed
+data/raw/imagery/
+data/raw/dem_cache.json
+data/processed/
+data/raw/heritage_sites.geojson
+data/raw/land.geojson
+data/raw/rivers.geojson
+
+# build artefacts
+data/exports/
+*.blend1
+.DS_Store
+Thumbs.db

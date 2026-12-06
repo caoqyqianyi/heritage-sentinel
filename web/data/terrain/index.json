@@ -1,0 +1,54 @@
+{
+  "mohenjodaro": {
+    "zmin": 41.5,
+    "zmax": 53.7,
+    "size_km": [
+      25.71,
+      24.33
+    ],
+    "water_level_m": {
+      "pre": 44.2,
+      "during": 47.1,
+      "post": 45.6
+    }
+  },
+  "chanchan": {
+    "zmin": 0.0,
+    "zmax": 1131.3,
+    "size_km": [
+      28.65,
+      24.33
+    ],
+    "water_level_m": {
+      "pre": 0.0,
+      "during": 0.0,
+      "post": 0.0
+    }
+  },
+  "timbuktu": {
+    "zmin": 255.0,
+    "zmax": 274.7,
+    "size_km": [
+      27.71,
+      24.33
+    ],
+    "water_level_m": {
+      "pre": 256.3,
+      "during": 259.3,
+      "post": 258.9
+    }
+  },
+  "djenne": {
+    "zmin": 264.5,
+    "zmax": 276.9,
+    "size_km": [
+      28.09,
+      24.33
+    ],
+    "water_level_m": {
+      "pre": 267.3,
+      "during": 268.5,
+      "post": 267.5
+    }
+  }
+}

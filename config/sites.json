@@ -1,0 +1,136 @@
+{
+  "crs_note": "All coordinates WGS84, [lon, lat]. Imagery windows are half-width in degrees.",
+  "window": {
+    "dlon": 0.13,
+    "dlat": 0.11
+  },
+  "sites": [
+    {
+      "id": "mohenjodaro",
+      "name": "Mohenjo-daro",
+      "country": "Pakistan",
+      "iso3": "PAK",
+      "lon": 68.1386,
+      "lat": 27.3294,
+      "inscribed": 1980,
+      "criteria": [
+        "ii",
+        "iii"
+      ],
+      "hazard": "Riverine flood",
+      "hazard_class": "flood",
+      "event": "Indus monsoon floods, Aug–Sep 2022",
+      "epochs": {
+        "pre": [
+          "2022-05-20T00:00:00Z",
+          "2022-07-05T23:59:59Z"
+        ],
+        "during": [
+          "2022-08-25T00:00:00Z",
+          "2022-09-25T23:59:59Z"
+        ],
+        "post": [
+          "2022-10-10T00:00:00Z",
+          "2022-11-25T23:59:59Z"
+        ]
+      },
+      "max_cloud": 25
+    },
+    {
+      "id": "chanchan",
+      "name": "Chan Chan Archaeological Zone",
+      "country": "Peru",
+      "iso3": "PER",
+      "lon": -79.0747,
+      "lat": -8.1053,
+      "inscribed": 1986,
+      "criteria": [
+        "i",
+        "iii"
+      ],
+      "hazard": "Coastal El Niño flood",
+      "hazard_class": "flood",
+      "event": "El Niño Costero, Mar 2017",
+      "epochs": {
+        "pre": [
+          "2016-12-25T00:00:00Z",
+          "2017-02-28T23:59:59Z"
+        ],
+        "during": [
+          "2017-03-25T00:00:00Z",
+          "2017-04-15T23:59:59Z"
+        ],
+        "post": [
+          "2017-04-20T00:00:00Z",
+          "2017-05-25T23:59:59Z"
+        ],
+        "note": "all three passes on MGRS 17LQL; the site straddles the L/M band boundary"
+      },
+      "max_cloud": 70,
+      "tile": "17MQM"
+    },
+    {
+      "id": "timbuktu",
+      "name": "Timbuktu",
+      "country": "Mali",
+      "iso3": "MLI",
+      "lon": -3.0053,
+      "lat": 16.7733,
+      "inscribed": 1988,
+      "criteria": [
+        "ii",
+        "iv",
+        "v"
+      ],
+      "hazard": "Riverine flood",
+      "hazard_class": "flood",
+      "event": "Niger River flood, Sep 2023",
+      "epochs": {
+        "pre": [
+          "2023-06-01T00:00:00Z",
+          "2023-07-15T23:59:59Z"
+        ],
+        "during": [
+          "2023-08-25T00:00:00Z",
+          "2023-09-25T23:59:59Z"
+        ],
+        "post": [
+          "2023-10-20T00:00:00Z",
+          "2023-12-05T23:59:59Z"
+        ]
+      },
+      "max_cloud": 25
+    },
+    {
+      "id": "djenne",
+      "name": "Old Towns of Djenné",
+      "country": "Mali",
+      "iso3": "MLI",
+      "lon": -4.5553,
+      "lat": 13.9061,
+      "inscribed": 1988,
+      "criteria": [
+        "iii",
+        "iv"
+      ],
+      "hazard": "Riverine flood",
+      "hazard_class": "flood",
+      "event": "Bani River flood, Sep 2023",
+      "epochs": {
+        "pre": [
+          "2023-06-01T00:00:00Z",
+          "2023-07-20T23:59:59Z"
+        ],
+        "during": [
+          "2023-09-10T00:00:00Z",
+          "2023-10-05T23:59:59Z"
+        ],
+        "post": [
+          "2023-10-20T00:00:00Z",
+          "2023-11-30T23:59:59Z"
+        ]
+      },
+      "max_cloud": 25
+    }
+  ]
+}
