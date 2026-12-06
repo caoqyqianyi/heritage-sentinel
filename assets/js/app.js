@@ -12,10 +12,10 @@
  * runtime dependency beyond the vendored three.js.
  */
 
-import { createGlobe } from './globe.js';
-import { createAtlas } from './atlas.js';
-import { createDiorama } from './diorama.js';
-import { renderAll } from './charts.js';
+import { createGlobe } from './globe.js?v=20261206b';
+import { createAtlas } from './atlas.js?v=20261206b';
+import { createDiorama } from './diorama.js?v=20261206b';
+import { renderAll } from './charts.js?v=20261206b';
 
 const SITE_IDS = ['mohenjodaro', 'chanchan', 'timbuktu', 'djenne'];
 
