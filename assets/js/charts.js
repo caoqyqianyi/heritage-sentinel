@@ -6,12 +6,12 @@
  * them. All three read web/data/sites/*.json and web/data/atlas.json directly.
  */
 
-const INK = '#eae5db';
-const MUTED = 'rgba(234,229,219,.55)';
-const FAINT = 'rgba(234,229,219,.12)';
-const SAND = '#d8b98a';
-const WATER = '#4f9fcb';
-const ALERT = '#e2955f';
+const INK = '#1b1813';
+const MUTED = 'rgba(27,24,19,.62)';
+const FAINT = 'rgba(27,24,19,.13)';
+const SAND = '#9a672c';
+const WATER = '#2f7ea6';
+const ALERT = '#a94d1c';
 
 // Chart labels use the site's short name, not the first word of its inscribed
 // title: "Old Towns of Djenné" would otherwise be labelled "Old".
@@ -23,7 +23,7 @@ const SHORT = {
 };
 const shortName = s => s.short || SHORT[s.id] || s.name;
 
-const MONO = "500 11px Inter, -apple-system, sans-serif";
+const MONO = '500 11px "Inter", system-ui, sans-serif';
 
 // The three figures are mounted into a container div, not a canvas that already
 // exists in the markup: create the canvas here, and size it from the container.
@@ -82,7 +82,7 @@ export function waterChart(canvas, sites) {
       const x = gx + (ei - 1) * (barW + 4) - barW / 2;
       const bh = plotH * Math.min(1, e.water_pct / max);
       const y = pad.t + plotH - bh;
-      const col = ei === 0 ? 'rgba(216,185,138,.55)' : ei === 1 ? WATER : 'rgba(79,159,203,.4)';
+      const col = ei === 0 ? 'rgba(154,103,44,.45)' : ei === 1 ? WATER : 'rgba(47,126,166,.42)';
       ctx.fillStyle = col;
       ctx.fillRect(x, y, barW, bh);
       if (ei === 1) {
@@ -92,17 +92,23 @@ export function waterChart(canvas, sites) {
       label(ctx, e.water_pct.toFixed(0), x + barW / 2, y - 5, ei === 1 ? INK : MUTED, 'center');
     });
     label(ctx, shortName(s), gx, h - pad.b + 16, MUTED, 'center');
-    label(ctx, s.country.slice(0, 12), gx, h - pad.b + 29, 'rgba(234,229,219,.32)', 'center');
+    label(ctx, s.country.slice(0, 12), gx, h - pad.b + 29, 'rgba(27,24,19,.42)', 'center');
   });
 
   // legend
-  const lx = pad.l;
-  [['before', 'rgba(216,185,138,.55)'], ['during', WATER], ['after', 'rgba(79,159,203,.4)']]
-    .forEach(([t, c], i) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(lx + i * 62, 4, 8, 8);
-      label(ctx, t, lx + i * 62 + 13, 11, MUTED);
-    });
+  legendRow(ctx, [['rgba(154,103,44,.45)', 'before'], [WATER, 'during'], ['rgba(47,126,166,.42)', 'after']], pad.l, 8);
+}
+
+/* legends are laid out from measured text, not from a guessed column width:
+   the interface face changed and fixed steps started colliding */
+function legendRow(ctx, items, x, y) {
+  let cx = x;
+  for (const [colour, text] of items) {
+    ctx.fillStyle = colour;
+    ctx.fillRect(cx, y - 4, 8, 8);
+    label(ctx, text, cx + 13, y + 3, MUTED);
+    cx += 13 + ctx.measureText(text).width + 22;
+  }
 }
 
 /* ------------------------------------------------------------------ figure 2
@@ -122,7 +128,7 @@ export function changeChart(canvas, sites) {
     const c = s.change;
     const parts = [
       [c.water_gain_km2, WATER, 'gained'],
-      [c.residual_water_km2, 'rgba(79,159,203,.42)', 'still under'],
+      [c.residual_water_km2, 'rgba(47,126,166,.40)', 'still under'],
       [c.water_loss_km2, SAND, 'drained']
     ];
     let y = pad.t + plotH;
@@ -136,15 +142,14 @@ export function changeChart(canvas, sites) {
     label(ctx, shortName(s), gx, h - pad.b + 18, MUTED);
     label(ctx, `+${Math.round(c.water_gain_km2)} km²`, gx, h - pad.b + 32, INK);
     label(ctx, `core ${c.core_water_change_pct > 0 ? '+' : ''}${c.core_water_change_pct} pp`,
-      gx, h - pad.b + 44, c.core_water_change_pct > 8 ? ALERT : 'rgba(234,229,219,.3)');
+      gx, h - pad.b + 44, c.core_water_change_pct > 8 ? ALERT : 'rgba(27,24,19,.38)');
   });
 
-  const legend = [[WATER, 'gained water'], ['rgba(79,159,203,.42)', 'still inundated'], [SAND, 'drained by post-pass']];
-  legend.forEach(([c, t], i) => {
-    ctx.fillStyle = c;
-    ctx.fillRect(pad.l + i * 108, 6, 8, 8);
-    label(ctx, t, pad.l + i * 108 + 13, 13, MUTED);
-  });
+  legendRow(ctx, [
+    [WATER, 'gained water'],
+    ['rgba(47,126,166,.40)', 'still inundated'],
+    [SAND, 'drained by the post-pass']
+  ], pad.l, 10);
 }
 
 /* ------------------------------------------------------------------ figure 3
@@ -170,7 +175,7 @@ export function exposureChart(canvas, atlas, instrumented) {
     const x = pad.l + (plotW / bins) * i;
     const bw = plotW / bins - 2;
     const bh = (n / yMax) * plotH;
-    ctx.fillStyle = 'rgba(216,185,138,.5)';
+    ctx.fillStyle = 'rgba(154,103,44,.55)';
     ctx.fillRect(x, pad.t + plotH - bh, bw, bh);
   });
 
@@ -180,16 +185,34 @@ export function exposureChart(canvas, atlas, instrumented) {
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
     label(ctx, v, x, h - pad.b + 14, MUTED, 'center');
   }
-  label(ctx, 'composite exposure index', w - pad.r, h - pad.b + 28, 'rgba(234,229,219,.4)', 'right');
+  label(ctx, 'composite exposure index', w - pad.r, h - pad.b + 28, 'rgba(27,24,19,.5)', 'right');
 
-  // instrumented sites as ticks along the axis
-  instrumented.forEach((s, i) => {
+  // The four instrumented sites all land in the lowest bin, so labelling them on
+  // the axis would print four names on top of each other. Mark their true
+  // position with ticks — that clustering is the finding — and list them off to
+  // the side, where the histogram is empty.
+  instrumented.forEach(s => {
     const x = pad.l + (plotW * Math.min(100, s.idx ?? 0)) / maxIdx;
     ctx.strokeStyle = ALERT;
     ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(x, pad.t + plotH); ctx.lineTo(x, pad.t + plotH + 8); ctx.stroke();
-    label(ctx, shortName(s), x + 3, pad.t + plotH + 20 - (i % 2) * 10, ALERT);
+    ctx.beginPath(); ctx.moveTo(x, pad.t + plotH); ctx.lineTo(x, pad.t + plotH + 9); ctx.stroke();
   });
+
+  const idxVals = instrumented.map(s => s.idx).filter(v => v != null);
+  let ly = pad.t + 14;
+  label(ctx, 'instrumented sites', pad.l + plotW * 0.52, ly, 'rgba(27,24,19,.5)');
+  ly += 15;
+  instrumented.forEach(s => {
+    ctx.fillStyle = ALERT;
+    ctx.fillRect(pad.l + plotW * 0.52, ly - 3.5, 3, 3);
+    label(ctx, shortName(s), pad.l + plotW * 0.52 + 10, ly, 'rgba(27,24,19,.7)');
+    label(ctx, String(s.idx ?? 0), pad.l + plotW * 0.52 + 112, ly, ALERT, 'right');
+    ly += 14;
+  });
+  if (idxVals.length) {
+    label(ctx, `index ${Math.min(...idxVals)}–${Math.max(...idxVals)}`,
+      pad.l + plotW * 0.52, ly + 2, 'rgba(27,24,19,.38)');
+  }
 }
 
 export function renderAll({ sites, atlas, instrumented }) {

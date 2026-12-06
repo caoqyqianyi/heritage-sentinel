@@ -24,8 +24,8 @@ function waterMaterial() {
     side: THREE.DoubleSide,
     uniforms: {
       uTime: { value: 0 },
-      uDeep: { value: new THREE.Color(0x11404c) },
-      uShallow: { value: new THREE.Color(0x74aaa4) },
+      uDeep: { value: new THREE.Color(0x1d5f78) },
+      uShallow: { value: new THREE.Color(0x6fa8a4) },
       uOpacity: { value: 0.58 },
       uMask: { value: null }
     },
@@ -68,14 +68,18 @@ function waterMaterial() {
         // also shades it, so a deep channel is distinguishable from a wet field.
         float fill = smoothstep(0.10, 0.52, m);
         col = mix(col, uDeep, 0.25 * smoothstep(0.65, 1.0, m));
-        float a = fill * uOpacity;
+        // A body of water that runs off the edge of the plate ends in a razor
+        // line, which reads as a rendering fault rather than a shore. Let it
+        // thin out over the last few percent of the tile.
+        float rim = smoothstep(0.0, 0.045, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
+        float a = fill * uOpacity * mix(0.25, 1.0, rim);
         if (a < 0.004) discard;
         gl_FragColor = vec4(col, a);
       }`
   });
 }
 
-export async function createDiorama(container, { siteId, epochTextures, onEpoch }) {
+export async function createDiorama(container, { siteId, siteName, epochTextures, onEpoch }) {
   const terrain = await fetch(`data/terrain/${siteId}.json`).then(r => r.json()).catch(() => null);
   if (!terrain) return null;
 
@@ -93,25 +97,120 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x070a0c, 1);
+  renderer.setClearColor(0xffffff, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x070a0c, 2.4, 4.4);
+  scene.fog = new THREE.Fog(0xffffff, 2.6, 4.6);
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
-  camera.position.set(0, 1.45, 2.7);
+  const VIEW_DIR = new THREE.Vector3(0, 1.45, 2.7).normalize();
+  // Framing is solved numerically instead of by fitting a bounding sphere: the
+  // plate is tilted, so its projected height is much smaller than its diagonal,
+  // and a sphere fit leaves the model floating in empty white. Corners are
+  // sampled at two azimuths (auto-rotate turns the scene under a fixed camera)
+  // and the distance is iterated until they fill the frame with a small margin.
+  const FIT = 0.9;
+  const CORNERS = [];
+  for (const turn of [0, Math.PI / 4]) {
+    const c = Math.cos(turn), sn = Math.sin(turn);
+    for (const [x, z] of [[-1, -depth], [1, -depth], [1, depth], [-1, depth], [0, 0]]) {
+      CORNERS.push(new THREE.Vector3(x * c - z * sn, 0, x * sn + z * c));
+    }
+  }
+
+  const fitDistance = aspect => {
+    // the solver moves the camera to test extents; put it back where it was so a
+    // window resize never steals the reader's orbit
+    const keepPos = camera.position.clone();
+    const keepQuat = camera.quaternion.clone();
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    let d = 3.2;
+    for (let k = 0; k < 8; k++) {
+      camera.position.copy(VIEW_DIR).multiplyScalar(d);
+      camera.lookAt(0, 0.05, 0);
+      camera.updateMatrixWorld();
+      let extent = 0;
+      for (const corner of CORNERS) {
+        const v = corner.clone().project(camera);
+        extent = Math.max(extent, Math.abs(v.x), Math.abs(v.y));
+      }
+      if (!isFinite(extent) || extent <= 0) break;
+      d *= extent / FIT;
+    }
+    camera.position.copy(keepPos);
+    camera.quaternion.copy(keepQuat);
+    return d;
+  };
+  const startDistance = fitDistance(container.clientWidth / Math.max(container.clientHeight, 1) || 1.6);
+  camera.position.copy(VIEW_DIR).multiplyScalar(startDistance);
+  camera.lookAt(0, 0.05, 0);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
-  controls.minDistance = 1.2;
-  controls.maxDistance = 4.2;
+  controls.minDistance = startDistance * 0.45;
+  controls.maxDistance = startDistance * 1.5;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.target.set(0, 0.05, 0);
   controls.autoRotate = true;
   controls.autoRotateSpeed = 0.35;
+
+  // ---------------------------------------------------------------- overlay
+  // Two pieces of orientation the scene cannot give on its own: which way north
+  // is now that the camera can orbit, and where the property actually sits.
+  const overlay = document.createElement('div');
+  overlay.className = 'dio-overlay';
+  overlay.innerHTML = `
+    <div class="dio-compass" aria-hidden="true">
+      <svg viewBox="0 0 46 46">
+        <circle cx="23" cy="23" r="17" fill="none" stroke="currentColor" stroke-opacity=".28"/>
+        <g class="needle">
+          <path d="M23 6 L27 20 L23 17.6 L19 20 Z" fill="currentColor"/>
+          <path d="M23 40 L19 26 L23 28.4 L27 26 Z" fill="currentColor" fill-opacity=".22"/>
+        </g>
+        <text class="north" x="23" y="4" text-anchor="middle" dominant-baseline="middle">N</text>
+      </svg>
+    </div>
+    <div class="dio-pin"><span class="ring"></span><span class="name"></span></div>`;
+  container.appendChild(overlay);
+  const needle = overlay.querySelector('.needle');
+  const northLabel = overlay.querySelector('.north');
+  const pin = overlay.querySelector('.dio-pin');
+  const pinName = overlay.querySelector('.dio-pin .name');
+  if (siteName) pinName.textContent = siteName;
+
+  const ORIGIN = new THREE.Vector3(0, 0, 0);
+  const NORTH = new THREE.Vector3(0, 0, -1);
+
+  function orient() {
+    // project world north onto the screen and rotate the needle to match; this
+    // stays correct at any orbit angle and any tilt, unlike an azimuth formula
+    const a = ORIGIN.clone().project(camera);
+    const b = NORTH.clone().add(ORIGIN).project(camera);
+    // NDC y grows upward and the SVG rose is drawn pointing up, so the bearing
+    // off vertical is atan2(dx, dy) — clockwise positive, which is what
+    // rotate() expects.
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const deg = Math.atan2(dx, dy) * 180 / Math.PI;
+    needle.setAttribute('transform', `rotate(${deg.toFixed(1)} 23 23)`);
+    // ride the letter around the rim but keep the glyph upright, the way a
+    // printed rose reads
+    const rad = deg * Math.PI / 180;
+    northLabel.setAttribute('x', (23 + 17.5 * Math.sin(rad)).toFixed(2));
+    northLabel.setAttribute('y', (23 - 17.5 * Math.cos(rad)).toFixed(2));
+
+    // the ring sits at the property centroid; keep its label on the ground
+    const p = new THREE.Vector3(0, ringY + 0.02, 0).project(camera);
+    const x = (p.x * 0.5 + 0.5) * 100;
+    const y = (-p.y * 0.5 + 0.5) * 100;
+    pin.style.left = x + '%';
+    pin.style.top = y + '%';
+    pin.style.opacity = p.z > 1 ? '0' : '1';
+  }
 
   // ---------------------------------------------------------------- terrain
   const geo = new THREE.PlaneGeometry(2 * sizeX, 2 * sizeX * depth, n - 1, n - 1);
@@ -147,7 +246,7 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   // thin base slab so the model reads as an object, not a floating sheet
   const slab = new THREE.Mesh(
     new THREE.BoxGeometry(2 * sizeX, 0.045, 2 * sizeX * depth),
-    new THREE.MeshStandardMaterial({ color: 0x141c21, roughness: 1 })
+    new THREE.MeshStandardMaterial({ color: 0xe4e1d9, roughness: 1 })
   );
   slab.position.y = -0.034;
   scene.add(slab);
@@ -170,7 +269,7 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(ringR * 0.99, ringR, 128),
     new THREE.MeshBasicMaterial({
-      color: 0xd8b98a, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false
+      color: 0x9a672c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false
     })
   );
   ring.rotation.x = -Math.PI / 2;
@@ -181,7 +280,7 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   const halo = new THREE.Mesh(
     new THREE.RingGeometry(ringR, ringR * 1.05, 128),
     new THREE.MeshBasicMaterial({
-      color: 0xd8b98a, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
+      color: 0x9a672c, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
     })
   );
   halo.rotation.x = -Math.PI / 2;
@@ -246,11 +345,11 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   }
 
   // ------------------------------------------------------------------ light
-  scene.add(new THREE.HemisphereLight(0xdfe9f0, 0x0a1014, 1.15));
-  const sun = new THREE.DirectionalLight(0xffe9cf, 1.55);
+  scene.add(new THREE.HemisphereLight(0xfdfbf3, 0xa79c86, 1.25));
+  const sun = new THREE.DirectionalLight(0xfff2dd, 1.7);
   sun.position.set(-1.6, 2.4, 1.2);
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x4f9fcb, 0.35);
+  const fill = new THREE.DirectionalLight(0x9dc6d8, 0.3);
   fill.position.set(1.8, 0.8, -1.4);
   scene.add(fill);
 
@@ -301,21 +400,37 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
     return { lvl };
   }
 
+  let touched = false;
   function resize() {
     const w = container.clientWidth || 1;
     const h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const d = fitDistance(camera.aspect);
+    // haze is tied to the framing distance, so the far rim always fades by the
+    // same amount instead of turning the whole plate grey on a wide screen
+    scene.fog.near = d * 0.78;
+    scene.fog.far = d * 1.6;
+    controls.minDistance = d * 0.45;
+    controls.maxDistance = d * 1.5;
+    // until the reader takes the controls, keep the whole plate in frame
+    if (!touched) {
+      camera.position.copy(VIEW_DIR).multiplyScalar(d);
+      controls.update();
+    }
   }
   const ro = new ResizeObserver(resize);
   ro.observe(container);
   resize();
 
-  container.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { passive: true });
+  container.addEventListener('pointerdown', () => { controls.autoRotate = false; touched = true; }, { passive: true });
+  renderer.domElement.addEventListener('wheel', () => { touched = true; }, { passive: true });
 
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
   io.observe(container);
+
+  let lastOrient = -1;
 
   function loop() {
     raf = requestAnimationFrame(loop);
@@ -328,6 +443,7 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
 
     controls.update();
     renderer.render(scene, camera);
+    if (time - lastOrient > 0.08) { orient(); lastOrient = time; }
   }
   loop();
   setTimeline(0.5);
