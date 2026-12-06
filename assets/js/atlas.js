@@ -1,0 +1,370 @@
+/**
+ * atlas.js — the screen, drawn as a map.
+ *
+ * 1,114 properties projected with the Equal Earth projection (the same one the
+ * graticule label promises), sized by composite exposure and coloured by the
+ * Gaussian-mixture archetype they fell into. Everything is drawn on a 2D
+ * canvas: no tile server, no third-party map library, ~60 KB of coastline.
+ *
+ * This is a triage layer. The index behind the dot size is built from three
+ * static proxies and says "look here first", not "this will flood".
+ */
+
+const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796;
+const M = Math.sqrt(3) / 2;
+const D2R = Math.PI / 180;
+
+function project(lon, lat) {
+  const l = lon * D2R;
+  const phi = Math.max(-89.9, Math.min(89.9, lat)) * D2R;
+  const t = Math.asin(M * Math.sin(phi));
+  const t2 = t * t, t6 = t2 * t2 * t2;
+  const denom = M * (A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2);
+  return [
+    (l * Math.cos(t)) / denom,
+    t * (A1 + A2 * t2 + A3 * t6 + A4 * t6 * t2)
+  ];
+}
+
+const ARCH = [
+  ['Coastal lowland', '#d8b98a'],
+  ['Riverine floodplain', '#4f9fcb'],
+  ['Coastal hinterland', '#8fb8a6'],
+  ['Low inland basin', '#c98d76'],
+  ['Upland interior', '#8b8478']
+];
+const ARCH_COLOR = Object.fromEntries(ARCH);
+
+export async function createAtlas(opts) {
+  const {
+    canvas, searchEl, facetsEl, thresholdEl, thresholdValEl, countEl, detailEl,
+    tooltipEl, scaleEl, landUrl, sitesUrl, instrumentedUrl
+  } = opts;
+
+  const ctx = canvas.getContext('2d');
+  const stage = canvas.parentElement;
+
+  const [land, atlas, instrumented] = await Promise.all([
+    fetch(landUrl).then(r => r.json()),
+    fetch(sitesUrl).then(r => r.json()),
+    instrumentedUrl ? fetch(instrumentedUrl).then(r => r.json()) : Promise.resolve([])
+  ]);
+
+  const rows = atlas.sites.map(s => ({ ...s, p: null }));
+  const pinned = instrumented.map(s => ({ ...s, pinned: true, p: null, arch: 'Instrumented' }));
+
+  let W = 1, H = 1, dpr = 1;
+  let scale = 1, tx = 0, ty = 0;         // pan / zoom on top of the base fit
+  let hover = null, selected = null;
+  let query = '', minIdx = 0;
+  const activeArch = new Set(ARCH.map(a => a[0]));
+
+  const visible = () => rows.filter(r =>
+    r.idx >= minIdx &&
+    activeArch.has(r.arch) &&
+    (!query || (r.name + ' ' + r.country).toLowerCase().includes(query))
+  );
+
+  // ------------------------------------------------------------ projection fit
+  let baseScale = 1, ox = 0, oy = 0;
+  const toScreen = (lon, lat) => {
+    const [x, y] = project(lon, lat);
+    return [ox + x * baseScale * scale + tx, oy - y * baseScale * scale + ty];
+  };
+
+  function fit() {
+    // Equal Earth spans roughly ±2.7 in x and ±1.32 in y
+    baseScale = Math.min(W / 5.65, H / 2.85) * 0.94;
+    ox = W / 2 + tx;
+    oy = H / 2 + ty;
+  }
+
+  // ------------------------------------------------------------------- drawing
+  function drawLand() {
+    ctx.beginPath();
+    for (const ring of land.rings) {
+      for (let i = 0; i < ring.length; i += 2) {
+        const [x, y] = toScreen(ring[i], ring[i + 1]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+    ctx.fillStyle = '#11181d';
+    ctx.fill();
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = 'rgba(216,185,138,.16)';
+    ctx.stroke();
+  }
+
+  function drawGraticule() {
+    ctx.save();
+    ctx.lineWidth = 0.5;
+    ctx.strokeStyle = 'rgba(234,229,219,.055)';
+    for (let lon = -180; lon <= 180; lon += 30) {
+      ctx.beginPath();
+      for (let lat = -80; lat <= 80; lat += 4) {
+        const [x, y] = toScreen(lon, lat);
+        lat === -80 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      for (let lon = -180; lon <= 180; lon += 4) {
+        const [x, y] = toScreen(lon, lat);
+        lon === -180 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPoints(list) {
+    for (const r of list) {
+      const [x, y] = toScreen(r.lon, r.lat);
+      r.p = [x, y];
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      const rad = 1.1 + Math.min(4.6, r.idx / 17);
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, 6.2832);
+      ctx.fillStyle = (ARCH_COLOR[r.arch] || '#8b8478') + 'cc';
+      ctx.fill();
+    }
+  }
+
+  function drawPinned() {
+    for (const r of pinned) {
+      const [x, y] = toScreen(r.lon, r.lat);
+      r.p = [x, y];
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+      const on = selected && selected.id === r.id;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      const s = on ? 5.4 : 4.2;
+      ctx.beginPath();
+      ctx.rect(-s / 2, -s / 2, s, s);
+      ctx.fillStyle = '#f0d6ad';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(10,14,17,.85)';
+      ctx.stroke();
+      ctx.restore();
+
+      // halo ring, pulse-free: this is a static drawing, not a dashboard
+      ctx.beginPath();
+      ctx.arc(x, y, on ? 11 : 8, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(240,214,173,.35)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      if (scale > 0.98 && W > 760) {
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = 'rgba(234,229,219,.72)';
+        ctx.textAlign = 'left';
+        ctx.fillText(r.short || r.name.toUpperCase(), x + 13, y + 3);
+      }
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    fit();
+    drawGraticule();
+    drawLand();
+
+    const list = visible();
+    drawPoints(list);
+    drawPinned();
+    updateCount(list.length);
+    updateScaleBar();
+  }
+
+  function updateCount(n) {
+    if (countEl) countEl.textContent = `${n.toLocaleString('en-GB')} of ${rows.length.toLocaleString('en-GB')} properties`;
+  }
+
+  function updateScaleBar() {
+    if (!scaleEl) return;
+    // degrees of longitude per pixel at the equator, then to km
+    const kmPerPx = (5.65 / W) / baseScale / scale * 111.32;
+    const targetPx = 96;
+    const raw = kmPerPx * targetPx;
+    const nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
+      .reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a, 1);
+    scaleEl.textContent = `${nice.toLocaleString('en-GB')} km`;
+  }
+
+  // ------------------------------------------------------------------- sizing
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = stage.clientWidth;
+    H = Math.max(380, Math.min(640, Math.round(W * 0.52)));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    draw();
+  }
+
+  // ----------------------------------------------------------- interaction
+  const hitTest = (mx, my) => {
+    let best = null, bestD = 9 * 9;
+    for (const r of pinned) {
+      if (!r.p) continue;
+      const d = (r.p[0] - mx) ** 2 + (r.p[1] - my) ** 2;
+      if (d < bestD) { bestD = d; best = r; }
+    }
+    for (const r of visible()) {
+      if (!r.p) continue;
+      const rad = 1.1 + Math.min(4.6, r.idx / 17) + 3;
+      const d = (r.p[0] - mx) ** 2 + (r.p[1] - my) ** 2;
+      if (d < rad * rad && d < bestD) { bestD = d; best = r; }
+    }
+    return best;
+  };
+
+  let dragging = false, moved = false, lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; moved = false;
+    lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (dragging) {
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+      tx += dx; ty += dy;
+      lastX = e.clientX; lastY = e.clientY;
+      draw();
+      return;
+    }
+    hover = hitTest(mx, my);
+    canvas.style.cursor = hover ? 'pointer' : 'grab';
+    if (hover && tooltipEl) {
+      tooltipEl.textContent = hover.pinned
+        ? `${hover.name} — instrumented site`
+        : `${hover.name} · ${hover.country} · index ${hover.idx}`;
+      tooltipEl.style.left = mx + 14 + 'px';
+      tooltipEl.style.top = my - 6 + 'px';
+      tooltipEl.classList.add('on');
+    } else if (tooltipEl) {
+      tooltipEl.classList.remove('on');
+    }
+  });
+
+  const endDrag = () => { dragging = false; canvas.style.cursor = 'grab'; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => {
+    endDrag();
+    if (tooltipEl) tooltipEl.classList.remove('on');
+  });
+
+  canvas.addEventListener('click', e => {
+    if (moved) return;
+    const r = canvas.getBoundingClientRect();
+    const hit = hitTest(e.clientX - r.left, e.clientY - r.top);
+    selected = hit;
+    draw();
+    renderDetail(hit);
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const k = Math.exp(-e.deltaY * 0.0016);
+    const next = Math.max(1, Math.min(14, scale * k));
+    const real = next / scale;
+    tx = mx - (mx - tx) * real;
+    ty = my - (my - ty) * real;
+    scale = next;
+    draw();
+  }, { passive: false });
+
+  // ------------------------------------------------------------------ detail
+  function renderDetail(r) {
+    if (!detailEl) return;
+    if (!r) {
+      detailEl.className = 'detail-empty';
+      detailEl.textContent = 'Select a property on the map to read its exposure profile.';
+      return;
+    }
+    detailEl.className = 'detail';
+    const arch = r.pinned ? 'Instrumented here' : r.arch;
+    const d = [
+      ['Country', r.country || '—'],
+      ['Inscribed', r.year || r.inscribed || '—'],
+      ['Elevation', r.elev != null ? `${Math.round(r.elev)} m` : '—'],
+      ['To coastline', r.d_coast != null ? `${Math.round(r.d_coast)} km` : '—'],
+      ['To river', r.d_river != null ? `${Math.round(r.d_river)} km` : '—'],
+      ['Archetype', arch]
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+
+    detailEl.innerHTML = `
+      <h3>${r.name}</h3>
+      <div class="country">${r.country || ''}</div>
+      ${r.idx != null ? `<div class="idx-big">${r.idx}</div><div class="idx-cap">composite exposure index</div>` : ''}
+      <dl>${d}</dl>
+      ${r.pinned
+        ? `<a class="link-sites" href="#site-${r.id}">Open the ${r.name} chapter →</a>`
+        : `<p class="detail-empty" style="margin-top:20px;font-size:11.5px">Screened only. A high index means "check this one", not "this one will flood".</p>`}`;
+  }
+
+  // ------------------------------------------------------------------- rails
+  function buildFacets() {
+    if (!facetsEl) return;
+    const counts = {};
+    for (const r of rows) counts[r.arch] = (counts[r.arch] || 0) + 1;
+    facetsEl.innerHTML = ARCH.map(([name, color]) => `
+      <button class="facet" data-arch="${name}" aria-pressed="true">
+        <span class="lbl"><i class="dot" style="background:${color}"></i>${name}</span>
+        <span class="count">${counts[name] || 0}</span>
+      </button>`).join('');
+    facetsEl.querySelectorAll('.facet').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const a = btn.dataset.arch;
+        const on = !activeArch.has(a);
+        on ? activeArch.add(a) : activeArch.delete(a);
+        btn.setAttribute('aria-pressed', String(on));
+        draw();
+      });
+    });
+  }
+
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      query = searchEl.value.trim().toLowerCase();
+      draw();
+    });
+  }
+  if (thresholdEl) {
+    thresholdEl.addEventListener('input', () => {
+      minIdx = +thresholdEl.value;
+      if (thresholdValEl) thresholdValEl.textContent = minIdx;
+      draw();
+    });
+  }
+
+  buildFacets();
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+  resize();
+
+  return {
+    draw,
+    rows,
+    summary: atlas.summary,
+    focus(id) {
+      const r = pinned.find(p => p.id === id);
+      if (r) { selected = r; renderDetail(r); draw(); }
+    }
+  };
+}

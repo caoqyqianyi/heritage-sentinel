@@ -1,0 +1,109 @@
+{
+  "id": "chanchan",
+  "name": "Chan Chan Archaeological Zone",
+  "country": "Peru",
+  "lon": -79.0747,
+  "lat": -8.1053,
+  "hazard": "Coastal El Ni\u00f1o flood",
+  "hazard_class": "flood",
+  "event": "El Ni\u00f1o Costero, Mar 2017",
+  "inscribed": 1986,
+  "criteria": [
+    "i",
+    "iii"
+  ],
+  "epochs": [
+    {
+      "key": "pre",
+      "scene": "S2A_17MQM_20170127_0_L2A",
+      "date": "2017-01-27",
+      "cloud_pct": 53.788,
+      "water_km2": 245.76,
+      "water_pct": 38.1,
+      "ndvi_mean": -0.025,
+      "valid_pct": 99.8,
+      "mndwi_threshold": 0.168,
+      "core_water_pct": 0.5
+    },
+    {
+      "key": "during",
+      "scene": "S2A_17MQM_20170407_0_L2A",
+      "date": "2017-04-07",
+      "cloud_pct": 27.66,
+      "water_km2": 245.88,
+      "water_pct": 38.12,
+      "ndvi_mean": 0.019,
+      "valid_pct": 99.8,
+      "mndwi_threshold": 0.015,
+      "core_water_pct": 0.63
+    },
+    {
+      "key": "post",
+      "scene": "S2A_17MQM_20170427_0_L2A",
+      "date": "2017-04-27",
+      "cloud_pct": 24.867,
+      "water_km2": 245.08,
+      "water_pct": 38.0,
+      "ndvi_mean": -0.014,
+      "valid_pct": 99.8,
+      "mndwi_threshold": 0.103,
+      "core_water_pct": 0.43
+    }
+  ],
+  "change": {
+    "water_gain_km2": 1.81,
+    "water_loss_km2": 1.69,
+    "residual_water_km2": 0.84,
+    "core_gain_km2": 0.013,
+    "core_water_change_pct": 0.1,
+    "changed_surface_pct": 0.54,
+    "shared_valid_pct": 99.8,
+    "core_km2": 7.07,
+    "classes": [
+      {
+        "id": 0,
+        "label": "inundated",
+        "share_pct": 38.2,
+        "ndvi_pre": -0.235,
+        "ndvi_post": -0.278,
+        "mndwi": 0.305
+      },
+      {
+        "id": 1,
+        "label": "vegetation stress",
+        "share_pct": 7.1,
+        "ndvi_pre": 0.548,
+        "ndvi_post": 0.519,
+        "mndwi": -0.371
+      },
+      {
+        "id": 2,
+        "label": "recovering",
+        "share_pct": 47.5,
+        "ndvi_pre": 0.029,
+        "ndvi_post": 0.051,
+        "mndwi": -0.228
+      },
+      {
+        "id": 3,
+        "label": "recovering",
+        "share_pct": 7.2,
+        "ndvi_pre": 0.165,
+        "ndvi_post": 0.43,
+        "mndwi": -0.331
+      }
+    ]
+  },
+  "scenes": {
+    "during": "S2A_17MQM_20170407_0_L2A",
+    "pre": "S2A_17MQM_20170127_0_L2A",
+    "post": "S2A_17MQM_20170427_0_L2A"
+  },
+  "analysis_bbox": [
+    -79.18573,
+    -8.2153,
+    -78.9447,
+    -7.9953
+  ],
+  "resolution_m": 10.0
+}

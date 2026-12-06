@@ -1,0 +1,110 @@
+{
+  "id": "timbuktu",
+  "name": "Timbuktu",
+  "country": "Mali",
+  "lon": -3.0053,
+  "lat": 16.7733,
+  "hazard": "Riverine flood",
+  "hazard_class": "flood",
+  "event": "Niger River flood, Sep 2023",
+  "inscribed": 1988,
+  "criteria": [
+    "ii",
+    "iv",
+    "v"
+  ],
+  "epochs": [
+    {
+      "key": "pre",
+      "scene": "S2B_30QVD_20230706_0_L2A",
+      "date": "2023-07-06",
+      "cloud_pct": 0.231,
+      "water_km2": 1.13,
+      "water_pct": 0.19,
+      "ndvi_mean": 0.134,
+      "valid_pct": 100.0,
+      "mndwi_threshold": -0.08,
+      "core_water_pct": 0.0
+    },
+    {
+      "key": "during",
+      "scene": "S2A_30QVD_20230919_0_L2A",
+      "date": "2023-09-19",
+      "cloud_pct": 0.073,
+      "water_km2": 9.0,
+      "water_pct": 1.53,
+      "ndvi_mean": 0.134,
+      "valid_pct": 100.0,
+      "mndwi_threshold": -0.08,
+      "core_water_pct": 0.0
+    },
+    {
+      "key": "post",
+      "scene": "S2A_30QVD_20231029_0_L2A",
+      "date": "2023-10-29",
+      "cloud_pct": 0.0,
+      "water_km2": 5.17,
+      "water_pct": 0.88,
+      "ndvi_mean": 0.157,
+      "valid_pct": 100.0,
+      "mndwi_threshold": 0.003,
+      "core_water_pct": 0.09
+    }
+  ],
+  "change": {
+    "water_gain_km2": 7.89,
+    "water_loss_km2": 0.02,
+    "residual_water_km2": 4.06,
+    "core_gain_km2": 0.0,
+    "core_water_change_pct": 0.0,
+    "changed_surface_pct": 1.34,
+    "shared_valid_pct": 100.0,
+    "core_km2": 7.07,
+    "classes": [
+      {
+        "id": 0,
+        "label": "stable surface",
+        "share_pct": 90.6,
+        "ndvi_pre": 0.124,
+        "ndvi_post": 0.135,
+        "mndwi": -0.397
+      },
+      {
+        "id": 1,
+        "label": "vegetation stress",
+        "share_pct": 5.1,
+        "ndvi_pre": 0.284,
+        "ndvi_post": 0.287,
+        "mndwi": -0.499
+      },
+      {
+        "id": 2,
+        "label": "recovering",
+        "share_pct": 3.5,
+        "ndvi_pre": 0.164,
+        "ndvi_post": 0.72,
+        "mndwi": -0.191
+      },
+      {
+        "id": 3,
+        "label": "inundated",
+        "share_pct": 0.8,
+        "ndvi_pre": 0.098,
+        "ndvi_post": -0.666,
+        "mndwi": 0.064
+      }
+    ]
+  },
+  "scenes": {
+    "pre": "S2B_30QVD_20230706_0_L2A",
+    "during": "S2A_30QVD_20230919_0_L2A",
+    "post": "S2A_30QVD_20231029_0_L2A"
+  },
+  "analysis_bbox": [
+    -3.1353,
+    16.6633,
+    -2.90833,
+    16.8833
+  ],
+  "resolution_m": 10.0
+}
