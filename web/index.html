@@ -11,8 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://caoqyqianyi.github.io/heritage-sentinel/">
 <link rel="canonical" href="https://caoqyqianyi.github.io/heritage-sentinel/">
-<link rel="preload" href="assets/css/style.css?v=20261206b" as="style">
-<link rel="stylesheet" href="assets/css/style.css?v=20261206b">
+<link rel="preload" href="assets/css/style.css?v=20261207b" as="style">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0e11'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d8b98a' stroke-width='1.2'/%3E%3Cpath d='M7 19c4-3 7 3 11 0s5 1 7-1' fill='none' stroke='%234f9fcb' stroke-width='1.6'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -171,10 +171,10 @@
       <div class="atlas-stage" id="atlas-stage">
         <canvas id="atlas-canvas"></canvas>
         <svg class="compass" viewBox="0 0 60 60" aria-hidden="true">
-          <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(232,226,214,.25)" stroke-width=".8"/>
-          <path d="M30 9l4.5 17.5L30 24l-4.5 2.5z" fill="#d8b98a"/>
-          <path d="M30 51l-4.5-17.5L30 36l4.5-2.5z" fill="rgba(232,226,214,.3)"/>
-          <text x="30" y="6" text-anchor="middle" font-size="6" fill="rgba(232,226,214,.5)" font-family="monospace">N</text>
+          <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(28,25,20,.22)" stroke-width=".8"/>
+          <path d="M30 9l4.5 17.5L30 24l-4.5 2.5z" fill="#9a672c"/>
+          <path d="M30 51l-4.5-17.5L30 36l4.5-2.5z" fill="rgba(28,25,20,.18)"/>
+          <text x="30" y="6" text-anchor="middle" font-size="6.5" fill="rgba(28,25,20,.55)" font-family="monospace">N</text>
         </svg>
         <div class="atlas-meta">
           <span>Equal Earth graticule</span>
@@ -201,10 +201,54 @@
         <h2 id="sites-title">Four sites, read three times.</h2>
       </div>
       <p>
-        Each chapter holds a matched pair of observations — the same ground, the same month, three
+        Each chapter holds a matched set of observations — the same ground, the same season, three
         different states of water — plus a terrain model you can orbit. Move the timeline and the
         water surface follows the elevation actually measured in the scene.
       </p>
+    </div>
+
+    <div class="why">
+      <p class="why-lead">
+        Four properties, four different ways water reaches a monument — and one of them chosen
+        precisely because the method should <b>find nothing</b> there. The set is a test bench, not a
+        greatest-hits list.
+      </p>
+
+      <div class="why-row">
+        <div class="why-name">Mohenjo-daro<span>the stress test</span></div>
+        <p class="why-note">
+          A brick mound in a flat, irrigated plain, where flood water stands for weeks rather than
+          passing through. If inundation can be resolved here, it can be resolved on almost any
+          riverine property — 53% of the window was under water in September 2022.
+        </p>
+      </div>
+
+      <div class="why-row">
+        <div class="why-name">Chan Chan<span>the control</span></div>
+        <p class="why-note">
+          Earthen architecture is the textbook climate victim, so it is exactly where an eager
+          method would cheat. But the 2017 event arrived as coastal mudflows, not standing water:
+          the index reads 38.1% before and 38.0% after, and we publish the null result as found.
+        </p>
+      </div>
+
+      <div class="why-row">
+        <div class="why-name">Timbuktu<span>the sensitivity test</span></div>
+        <p class="why-note">
+          At the desert edge water is scarce, which makes this the quiet test: the index has to stay
+          calm in a dry month (0.2%) and still register a modest Niger flood (1.5%) without being
+          tuned to do so.
+        </p>
+      </div>
+
+      <div class="why-row">
+        <div class="why-name">Djenné<span>the archetype</span></div>
+        <p class="why-note">
+          A town whose form and economy depend on the annual Bani flood — inundation and heritage are
+          the same phenomenon here. It is also the clearest positive in the set, at 26.1% of the
+          window during the September 2023 peak.
+        </p>
+      </div>
     </div>
 
     <!-- 01 ---------------------------------------------------------------->
@@ -330,6 +374,7 @@
           <div class="diorama" data-diorama>
             <span class="badge3d">3D · terrain from Copernicus DEM</span>
             <span class="hint">drag to orbit · scroll to zoom</span>
+            <span class="dio-note">Blue is the Pacific — no flood water on the site in this pass</span>
           </div>
           <div class="timeline">
             <div class="timeline-head">
@@ -708,6 +753,6 @@
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }
 </script>
-<script type="module" src="assets/js/app.js?v=20261206b"></script>
+<script type="module" src="assets/js/app.js?v=20261207b"></script>
 </body>
 </html>

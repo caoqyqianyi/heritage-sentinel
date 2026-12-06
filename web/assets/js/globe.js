@@ -83,9 +83,9 @@ function haloTexture() {
   c.width = c.height = s;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-  g.addColorStop(0, 'rgba(216,185,138,0.85)');
-  g.addColorStop(0.25, 'rgba(216,185,138,0.35)');
-  g.addColorStop(1, 'rgba(216,185,138,0)');
+  g.addColorStop(0, 'rgba(47,126,166,0.9)');
+  g.addColorStop(0.3, 'rgba(47,126,166,0.32)');
+  g.addColorStop(1, 'rgba(47,126,166,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
   const tex = new THREE.CanvasTexture(c);
@@ -114,7 +114,7 @@ export function createGlobe(container, { landUrl, sites = [] }) {
   const grid = new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.001, 36, 24),
     new THREE.MeshBasicMaterial({
-      color: 0xeae5db, wireframe: true, transparent: true, opacity: 0.055
+      color: 0x1b1813, wireframe: true, transparent: true, opacity: 0.055
     })
   );
   globe.add(grid);
@@ -122,7 +122,7 @@ export function createGlobe(container, { landUrl, sites = [] }) {
   // occlusion sphere: hides the back hemisphere of dots so the front reads cleanly
   const core = new THREE.Mesh(
     new THREE.SphereGeometry(R * 0.995, 48, 32),
-    new THREE.MeshBasicMaterial({ color: 0x0a0e11 })
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
   );
   globe.add(core);
 
@@ -138,8 +138,8 @@ export function createGlobe(container, { landUrl, sites = [] }) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(landToPoints(gj, 1.1), 3));
     dots = new THREE.Points(geo, new THREE.PointsMaterial({
-      color: 0xd8b98a, size: 0.011, sizeAttenuation: true,
-      transparent: true, opacity: 0.62, depthWrite: false
+      color: 0x2e3a39, size: 0.0132, sizeAttenuation: true,
+      transparent: true, opacity: 0.72, depthWrite: false
     }));
     dots.renderOrder = 2;
     globe.add(dots);
@@ -154,8 +154,8 @@ export function createGlobe(container, { landUrl, sites = [] }) {
         R * 1.004 * Math.sin(phi) * Math.sin(theta)
       );
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: halo, color: 0x8fd0ea, transparent: true, opacity: 0.9,
-        depthWrite: false, blending: THREE.AdditiveBlending
+        map: halo, color: 0x2f7ea6, transparent: true, opacity: 0.85,
+        depthWrite: false, blending: THREE.NormalBlending
       }));
       sprite.position.copy(v);
       sprite.scale.setScalar(0.14);

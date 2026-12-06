@@ -27,11 +27,11 @@ function project(lon, lat) {
 }
 
 const ARCH = [
-  ['Coastal lowland', '#d8b98a'],
-  ['Riverine floodplain', '#4f9fcb'],
-  ['Coastal hinterland', '#8fb8a6'],
-  ['Low inland basin', '#c98d76'],
-  ['Upland interior', '#8b8478']
+  ['Coastal lowland', '#b07a34'],
+  ['Riverine floodplain', '#2f7ea6'],
+  ['Coastal hinterland', '#3f7d63'],
+  ['Low inland basin', '#a8563a'],
+  ['Upland interior', '#6f675c']
 ];
 const ARCH_COLOR = Object.fromEntries(ARCH);
 
@@ -89,17 +89,17 @@ export async function createAtlas(opts) {
       }
       ctx.closePath();
     }
-    ctx.fillStyle = '#11181d';
+    ctx.fillStyle = '#eceae5';
     ctx.fill();
     ctx.lineWidth = 0.7;
-    ctx.strokeStyle = 'rgba(216,185,138,.16)';
+    ctx.strokeStyle = 'rgba(28,25,20,.22)';
     ctx.stroke();
   }
 
   function drawGraticule() {
     ctx.save();
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = 'rgba(234,229,219,.055)';
+    ctx.strokeStyle = 'rgba(28,25,20,.075)';
     for (let lon = -180; lon <= 180; lon += 30) {
       ctx.beginPath();
       for (let lat = -80; lat <= 80; lat += 4) {
@@ -119,15 +119,23 @@ export async function createAtlas(opts) {
     ctx.restore();
   }
 
+  // dots grow with the exposure index, but the whole scale is trimmed on a
+  // narrow canvas: 1,114 marks on a phone-width map would otherwise fuse into mud
+  const dotScale = () => Math.max(0.55, Math.min(1, W / 900));
+
+  function dotRadius(r) {
+    return (1.0 + Math.min(4.2, r.idx / 18)) * dotScale();
+  }
+
   function drawPoints(list) {
     for (const r of list) {
       const [x, y] = toScreen(r.lon, r.lat);
       r.p = [x, y];
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-      const rad = 1.1 + Math.min(4.6, r.idx / 17);
+      const rad = dotRadius(r);
       ctx.beginPath();
       ctx.arc(x, y, rad, 0, 6.2832);
-      ctx.fillStyle = (ARCH_COLOR[r.arch] || '#8b8478') + 'cc';
+      ctx.fillStyle = (ARCH_COLOR[r.arch] || '#6f675c') + 'd9';
       ctx.fill();
     }
   }
@@ -144,23 +152,23 @@ export async function createAtlas(opts) {
       const s = on ? 5.4 : 4.2;
       ctx.beginPath();
       ctx.rect(-s / 2, -s / 2, s, s);
-      ctx.fillStyle = '#f0d6ad';
+      ctx.fillStyle = '#1b1813';
       ctx.fill();
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(10,14,17,.85)';
+      ctx.strokeStyle = 'rgba(255,255,255,.9)';
       ctx.stroke();
       ctx.restore();
 
       // halo ring, pulse-free: this is a static drawing, not a dashboard
       ctx.beginPath();
       ctx.arc(x, y, on ? 11 : 8, 0, 6.2832);
-      ctx.strokeStyle = 'rgba(240,214,173,.35)';
+      ctx.strokeStyle = 'rgba(27,24,19,.35)';
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
       if (scale > 0.98 && W > 760) {
-        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillStyle = 'rgba(234,229,219,.72)';
+        ctx.font = '500 10px "Inter", system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(27,24,19,.78)';
         ctx.textAlign = 'left';
         ctx.fillText(r.short || r.name.toUpperCase(), x + 13, y + 3);
       }
@@ -222,7 +230,7 @@ export async function createAtlas(opts) {
     }
     for (const r of visible()) {
       if (!r.p) continue;
-      const rad = 1.1 + Math.min(4.6, r.idx / 17) + 3;
+      const rad = dotRadius(r) + 3;
       const d = (r.p[0] - mx) ** 2 + (r.p[1] - my) ** 2;
       if (d < rad * rad && d < bestD) { bestD = d; best = r; }
     }

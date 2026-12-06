@@ -62,15 +62,19 @@ runtime dependency beyond a vendored copy of three.js.
 *The atlas. 1,114 properties on an Equal Earth graticule, coloured by exposure archetype and
 narrowed by search, archetype and a minimum index.*
 
-![A site chapter](docs/screenshots/03-site-chapter.png)
+![A site chapter](docs/screenshots/03-site-chapter.jpg)
 
 *A site chapter. Mohenjo-daro in the August 2022 flood, with the water share and the pass date
-burned into the frame; the before/during/after tabs and the water and change overlays sit under it.*
+burned into the frame. The ring marks the property centroid and the compass is fixed north-up,
+because the analysis window is a north-up crop in EPSG:4326; the before/during/after tabs and the
+water and change overlays sit under it.*
 
 ![The 3D diorama](docs/screenshots/04-diorama-mohenjodaro.png)
 
 *The 3D diorama. Copernicus DEM terrain, Sentinel-2 texture, and the classified water body draped
-on the terrain itself. Drag to orbit; the timeline moves the surface between the three passes.*
+on the terrain itself. Drag to orbit; the timeline moves the surface between the three passes. The
+rose turns with the camera — it is computed each frame by projecting world north, not by reading an
+azimuth — and the site label tracks the centroid on the ground.*
 
 ![Djenné, September 2023](docs/screenshots/06-diorama-djenne.png)
 
@@ -199,7 +203,7 @@ Blender is optional. If it is not on your machine, everything in `web/` still ru
 | Natural Earth 1:110m | Natural Earth | public domain |
 | Heritage inventory | Wikidata | CC0 |
 | three.js 0.170.0 | vendored in `web/vendor/` | MIT |
-| Inter (400/500/600/700) | vendored in `web/vendor/fonts/` — the interface face used by the UNESCO data portal | SIL OFL 1.1 |
+| Inter (400/500/600/700) | vendored in `web/vendor/fonts/` — the interface face of the UNESCO data portal; headings, text, labels and figure axes | SIL OFL 1.1 |
 
 No credentials, no paid tier, no rate-limited commercial endpoint. The one exception is documented
 in `docs/DATA_SOURCES.md`: the official UNESCO list endpoint sits behind a bot challenge, so the

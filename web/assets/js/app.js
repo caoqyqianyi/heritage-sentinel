@@ -12,10 +12,10 @@
  * runtime dependency beyond the vendored three.js.
  */
 
-import { createGlobe } from './globe.js?v=20261206b';
-import { createAtlas } from './atlas.js?v=20261206b';
-import { createDiorama } from './diorama.js?v=20261206b';
-import { renderAll } from './charts.js?v=20261206b';
+import { createGlobe } from './globe.js?v=20261207b';
+import { createAtlas } from './atlas.js?v=20261207b';
+import { createDiorama } from './diorama.js?v=20261207b';
+import { renderAll } from './charts.js?v=20261207b';
 
 const SITE_IDS = ['mohenjodaro', 'chanchan', 'timbuktu', 'djenne'];
 
@@ -26,6 +26,10 @@ const fmt = {
 };
 
 const state = { sites: [], atlas: null };
+
+// Map labels carry the working name, not the full inscription string.
+const SHORT = { mohenjodaro: 'Mohenjo-daro', chanchan: 'Chan Chan', timbuktu: 'Timbuktu', djenne: 'Djenné' };
+const shortName = site => SHORT[site.id] || site.name;
 
 /* ------------------------------------------------------------------ boot */
 init().catch(err => {
@@ -45,11 +49,15 @@ async function init() {
   state.atlas = atlas;
 
   const instrumented = state.sites.map(s => {
-    const hit = atlas?.sites?.find(r => r.id === s.id);
+    // the atlas carries Wikidata ids, not our slugs, and the inscription names
+    // differ ("Chan Chan Archaeological Zone" vs "Chan Chan"), so join on place:
+    // within ~5 km of the recorded centroid is the same property
+    const hit = atlas?.sites?.find(r =>
+      Math.abs(r.lon - s.lon) < 0.05 && Math.abs(r.lat - s.lat) < 0.05);
     return {
       id: s.id,
       name: s.name,
-      short: s.name.split(' ')[0].replace('-', '\u2011'),
+      short: shortName(s),
       lon: s.lon,
       lat: s.lat,
       idx: hit ? hit.idx : null
@@ -118,6 +126,27 @@ function mountSite(site) {
   const masks = Object.fromEntries(
     [...root.querySelectorAll('[data-mask]')].map(el => [el.dataset.mask, el])
   );
+  // The analysis window is cut around the property centroid, so the site sits in
+  // the middle of the frame. Name it there, and give the raster a north arrow:
+  // the crop is north-up in EPSG:4326, so the arrow never needs to move.
+  if (img) {
+    const marker = document.createElement('div');
+    marker.className = 'site-pin';
+    marker.innerHTML = `<span class="ring"></span><span class="name">${shortName(site)}</span>`;
+    img.appendChild(marker);
+
+    const compass = document.createElement('div');
+    compass.className = 'viewer-compass';
+    compass.setAttribute('aria-hidden', 'true');
+    compass.innerHTML = `<svg viewBox="0 0 52 52">
+      <circle cx="26" cy="28" r="17" fill="rgba(24,21,17,.42)" stroke="rgba(255,252,244,.42)" stroke-width=".7"/>
+      <path d="M26 12 L30 26 L26 23.4 L22 26 Z" fill="#fffcf4"/>
+      <path d="M26 44 L22 30 L26 32.6 L30 30 Z" fill="#fffcf4" fill-opacity=".34"/>
+      <text class="north" x="26" y="8">N</text>
+    </svg>`;
+    img.appendChild(compass);
+  }
+
   const hud = root.querySelector('[data-hud]');
   const dateEl = root.querySelector('[data-date]');
   const tabs = [...root.querySelectorAll('[data-epoch]')];
@@ -179,6 +208,7 @@ function mountSite(site) {
 
     createDiorama(box, {
       siteId: site.id,
+      siteName: shortName(site),
       epochTextures: tex,
       onEpoch: (ep, level) => {
         if (waterVal) waterVal.textContent = `${level.toFixed(1)} m a.s.l.`;
