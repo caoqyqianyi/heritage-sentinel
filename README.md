@@ -7,15 +7,18 @@ this repository.
 
 `Python 3.12` · `rasterio` · `scikit-learn` · `NumPy` · `three.js` · `Blender (bpy)` · `no API keys`
 
+**Live site — [caoqyqianyi.github.io/heritage-sentinel](https://caoqyqianyi.github.io/heritage-sentinel/)**
+
 ![The observatory landing view](docs/screenshots/01-hero.png)
 
-![Mohenjo-daro, September 2022, reconstructed](docs/screenshots/04-diorama-mohenjodaro.png)
+*The landing view: a graticule globe, the screened inventory, and the four instrumented sites.*
 
 ---
 
 ## Contents
 
 - [What this is](#what-this-is)
+- [What it looks like](#what-it-looks-like)
 - [The four sites](#the-four-sites)
 - [Results](#results)
 - [How it works](#how-it-works)
@@ -45,12 +48,39 @@ The observatory has four moving parts:
    pixel.
 3. **A GeoAI change layer**: per-scene Otsu water masks from MNDWI, then K-Means over a
    four-dimensional change stack to separate inundated, stressed and recovering surfaces.
-4. **An interactive 3D reconstruction** of each site: Copernicus DEM terrain, Sentinel-2 texture,
-   schematic monument massing, and a water surface placed at the elevation that reproduces the
-   observed inundated area.
+4. **An interactive 3D reconstruction** of each site: Copernicus DEM terrain, Sentinel-2 texture
+   draped over it, a ground ring marking the inscribed core, and a water surface placed at the
+   elevation that reproduces the observed inundated area.
 
 The output is a single static page — `web/index.html` — with no build step, no framework and no
 runtime dependency beyond a vendored copy of three.js.
+
+### What it looks like
+
+![The atlas](docs/screenshots/02-atlas.png)
+
+*The atlas. 1,114 properties on an Equal Earth graticule, coloured by exposure archetype and
+narrowed by search, archetype and a minimum index.*
+
+![A site chapter](docs/screenshots/03-site-chapter.png)
+
+*A site chapter. Mohenjo-daro in the August 2022 flood, with the water share and the pass date
+burned into the frame; the before/during/after tabs and the water and change overlays sit under it.*
+
+![The 3D diorama](docs/screenshots/04-diorama-mohenjodaro.png)
+
+*The 3D diorama. Copernicus DEM terrain, Sentinel-2 texture, and the classified water body draped
+on the terrain itself. Drag to orbit; the timeline moves the surface between the three passes.*
+
+![Djenné, September 2023](docs/screenshots/06-diorama-djenne.png)
+
+*Djenné. The Bani fills the floodplain west of the town while the inner Niger channels stay
+visible — the difference between a wet season and a flood is exactly this comparison.*
+
+![The three figures](docs/screenshots/05-analysis.png)
+
+*The three figures are drawn by hand in `web/assets/js/charts.js`, from the same JSON the rest of
+the page reads — no chart library, and no number typed twice.*
 
 ## The four sites
 
@@ -169,6 +199,7 @@ Blender is optional. If it is not on your machine, everything in `web/` still ru
 | Natural Earth 1:110m | Natural Earth | public domain |
 | Heritage inventory | Wikidata | CC0 |
 | three.js 0.170.0 | vendored in `web/vendor/` | MIT |
+| Inter (400/500/600/700) | vendored in `web/vendor/fonts/` — the interface face used by the UNESCO data portal | SIL OFL 1.1 |
 
 No credentials, no paid tier, no rate-limited commercial endpoint. The one exception is documented
 in `docs/DATA_SOURCES.md`: the official UNESCO list endpoint sits behind a bot challenge, so the
@@ -204,7 +235,7 @@ It is not an official UNESCO product and carries no institutional endorsement.
 ```
 config/sites.json          the four sites: coordinates, windows, hazard, tile pins
 pipeline/00–04             the five stages above
-tools/build_web_assets.py  land geometry + schematic monument massing
+tools/build_web_assets.py  land geometry for the atlas
 web/                       the page (vanilla ES modules, vendored three.js)
 blender/                   optional bpy scene exporter
 docs/                      method note, data sources, DIH notes, screenshots

@@ -107,9 +107,12 @@ Vertical exaggeration is `clamp(110 / relief, 2.2, 16)`, applied in the viewer r
 into the data, so flat floodplains stay readable without misrepresenting relative heights on steep
 sites.
 
-Monument massing is schematic: boxes sized from published descriptions and site plans, used to
-make the terrain legible. Terrain and imagery are measured; the buildings are a reading aid and
-are labelled as such in the interface.
+An earlier build extruded schematic building volumes on top of the terrain. They were removed:
+at a 13–29 km footprint a mosque becomes a two-pixel box, and the boxes read as loose objects
+floating on the flood rather than as architecture. The inscribed core is now marked with a ground
+ring instead, and the scene carries only measured layers — DEM, Sentinel-2 texture, classified
+water. `blender/build_site_diorama.py` still offers the massing volumes for offline renders, where
+they can be composed at a closer camera.
 
 ## 5. Exposure screening
 

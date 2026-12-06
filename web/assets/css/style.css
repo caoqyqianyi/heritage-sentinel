@@ -3,6 +3,30 @@
    Editorial dark. Warm paper ink on deep petrol. One accent (water) + one alert.
    ========================================================================== */
 
+/* Inter, self-hosted. The typeface is the one the UNESCO data portal uses for
+   its interface text; pairing the site with it keeps the page legible at small
+   sizes and makes it read as an institutional product rather than a demo. */
+@font-face {
+  font-family: "Inter";
+  src: url("../../vendor/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../vendor/fonts/inter-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../vendor/fonts/inter-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../vendor/fonts/inter-700.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
 :root {
   --bg:        #0a0e11;
   --bg-2:      #0e1418;
@@ -23,8 +47,8 @@
   --maxw:      1280px;
   --ease:      cubic-bezier(.22,.61,.36,1);
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
@@ -61,11 +85,12 @@ a { color: inherit; text-decoration: none; }
 a:hover { color: var(--sand); }
 
 h1, h2, h3, h4 {
-  font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
   margin: 0;
+  text-wrap: balance;
 }
 
 .mono {
@@ -158,16 +183,18 @@ h1, h2, h3, h4 {
 .eyebrow::before { content: ""; width: 34px; height: 1px; background: var(--sand-dim); }
 
 h1.title {
-  font-size: clamp(40px, 5.4vw, 76px);
-  letter-spacing: -0.025em;
-  margin-bottom: 26px;
-  max-width: 15ch;
+  font-size: clamp(36px, 4.7vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.04;
+  margin-bottom: 24px;
+  max-width: 16ch;
 }
-h1.title em { font-style: italic; color: var(--sand); }
+h1.title em { font-style: normal; color: var(--sand); }
 
 .lede {
-  max-width: 46ch; color: var(--ink-2); font-size: 17px; line-height: 1.7;
-  margin: 0 0 34px;
+  max-width: 44ch; color: var(--ink-2); font-size: 16.5px; line-height: 1.72;
+  margin: 0 0 32px;
 }
 .lede strong { color: var(--ink); font-weight: 500; }
 
@@ -190,7 +217,8 @@ h1.title em { font-style: italic; color: var(--sand); }
 }
 .hero-stats div { background: var(--bg); padding: 16px 18px 4px 0; }
 .hero-stats .n {
-  font-family: var(--serif); font-size: 26px; color: var(--ink); line-height: 1.1;
+  font-family: var(--display); font-weight: 500; font-size: 25px; color: var(--ink);
+  line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
 }
 .hero-stats .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
@@ -236,7 +264,7 @@ section { position: relative; z-index: 1; }
 }
 .atlas-rail, .atlas-side { background: var(--bg-2); padding: 20px; overflow-y: auto; }
 .atlas-stage { position: relative; background: #070a0c; overflow: hidden; }
-.atlas-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.atlas-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
 .atlas-stage canvas:active { cursor: grabbing; }
 
 .rail-title { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
@@ -250,12 +278,31 @@ section { position: relative; z-index: 1; }
 .search:focus { border-color: var(--sand-dim); }
 .search::placeholder { color: #5c676b; }
 
-.facet { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; cursor: pointer; }
-.facet .lbl { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--ink-2); }
-.facet .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.facet .count { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.facet[aria-pressed="true"] .lbl { color: var(--ink); }
-.facet[aria-pressed="false"] { opacity: .42; }
+/* The facets are <button>s, so the browser's own button chrome has to be reset
+   explicitly: without this they render as pale boxes on the dark panel. */
+.facet {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 7px 0 7px 10px; margin-left: -12px; cursor: pointer;
+  background: none; border: 0; border-left: 2px solid transparent;
+  font: inherit; color: inherit; text-align: left; border-radius: 0;
+  transition: border-color .2s, background .2s;
+}
+.facet .lbl { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink); }
+.facet .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.facet .count { font-family: var(--display); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.facet:hover { background: rgba(232,226,214,.035); }
+/* every archetype stays legible; the active filter is marked, not the inactive
+   ones greyed out (at 42% opacity the labels were unreadable) */
+.facet[aria-pressed="true"] { border-left-color: var(--sand); }
+.facet[aria-pressed="true"] .count { color: var(--ink); }
+.facet[aria-pressed="false"] .lbl { color: var(--ink-2); }
+
+/* the visible-count readout is a sentence, not a label: sentence case in Inter
+   keeps "1,114 of 1,114 properties" on one line instead of two stacked lines */
+#atlas-count {
+  font-family: var(--sans); font-size: 13px; letter-spacing: 0;
+  text-transform: none; font-variant-numeric: tabular-nums; line-height: 1.45;
+}
 
 .range-row { display: flex; align-items: center; gap: 10px; }
 input[type="range"] {
@@ -341,7 +388,9 @@ input[type="range"]::-moz-range-thumb {
 }
 .layer-tools button[aria-pressed="true"] { color: #0b0f12; background: var(--sand); border-color: var(--sand); }
 
-.diorama { position: relative; aspect-ratio: 1 / 1; }
+/* 4:3 rather than square: a square panel was tall enough on a laptop to push
+   the metrics and the reading text a full screen below the viewer. */
+.diorama { position: relative; aspect-ratio: 4 / 3; }
 .diorama canvas { display: block; width: 100%; height: 100%; }
 .diorama .hint {
   position: absolute; left: 12px; bottom: 12px;

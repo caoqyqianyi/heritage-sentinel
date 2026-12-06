@@ -200,11 +200,15 @@ export async function createAtlas(opts) {
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth;
-    H = Math.max(380, Math.min(640, Math.round(W * 0.52)));
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
+    // The stage is a grid cell, so its height is set by the taller rail beside
+    // it. Reading that height (rather than guessing an aspect) keeps the map
+    // from floating in an empty band at the bottom of the panel.
+    H = stage.clientHeight || Math.max(380, Math.min(640, Math.round(W * 0.52)));
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    // No inline width/height here: the stylesheet stretches the canvas to the
+    // stage with `inset: 0`, and an inline size would override that and leave
+    // the map sitting in the top-left of a taller panel.
     draw();
   }
 
