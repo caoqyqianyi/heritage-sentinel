@@ -101,13 +101,13 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   scene.fog = new THREE.Fog(0x070a0c, 2.4, 4.4);
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
-  camera.position.set(0.15, 1.05, 1.75);
+  camera.position.set(0, 1.45, 2.7);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
-  controls.minDistance = 0.9;
-  controls.maxDistance = 3.4;
+  controls.minDistance = 1.2;
+  controls.maxDistance = 4.2;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.target.set(0, 0.05, 0);
   controls.autoRotate = true;
@@ -152,19 +152,11 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
   slab.position.y = -0.034;
   scene.add(slab);
 
-  // ------------------------------------------------------------- structures
-  // monument massing: metres -> world units, on the same scale as the terrain
-  // Massing is schematic, and at a 29 km footprint a true-to-scale mosque would
-  // be four pixels wide. Footprints are opened up and heights capped so the
-  // volumes stay readable; the interface labels them as indicative, and the
-  // terrain and water below them are the measured layers.
-  const mX = (2 * sizeX) / (terrain.size_km[0] * 1000) * 4.0;
-  const mZ = (2 * sizeX * depth) / (terrain.size_km[1] * 1000) * 4.0;
-  const mY = Math.min(vscale * 0.55, 0.055 / 35);
-
-  // Ground height at a point, so a massing volume sits on the terrain instead of
-  // half-buried in it: a 500 m slab laid flat on a slope otherwise breaks the
-  // surface as a bright blade.
+  // ---------------------------------------------------------------- marker
+  // A single ground ring marks the inscribed property. Earlier builds extruded
+  // schematic building volumes here, and at this scale they read as loose cubes
+  // floating on the flood; they were dropped, because the subject of the scene
+  // is the water, not the massing.
   const widthM = terrain.size_km[0] * 1000;
   const heightM = terrain.size_km[1] * 1000;
   const groundAt = (xm, zm) => {
@@ -173,29 +165,29 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
     return (h[iy][ix] - terrain.zmin) * vscale;
   };
 
-  let masses = [];
-  try {
-    const s = await fetch('data/structures.json').then(r => r.json());
-    const list = s[siteId] || [];
-    for (const b of list) {
-      // Area markers (whole quarters) are not buildings; extruded they cut the
-      // terrain and read as artefacts.
-      if (b.w * b.d > 30000) continue;
-      const g = new THREE.BoxGeometry(
-        Math.max(0.002, b.w * mX),
-        Math.max(0.002, b.h * mY),
-        Math.max(0.002, b.d * mZ)
-      );
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: 0xd8b98a, roughness: 0.94, metalness: 0.02
-      }));
-      m.position.set(b.x * mX, groundAt(b.x, b.z) + (b.h * mY) / 2 + 0.0015, -b.z * mZ);
-      m.rotation.y = (b.r || 0) * Math.PI / 180;
-      m.userData = { baseY: m.position.y, damage: b.dmg || 0, rnd: Math.random() };
-      scene.add(m);
-      masses.push(m);
-    }
-  } catch (e) { /* massing is optional: terrain and water still render */ }
+  const ringR = 0.055;
+  const ringY = groundAt(0, 0) + 0.002;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(ringR * 0.99, ringR, 128),
+    new THREE.MeshBasicMaterial({
+      color: 0xd8b98a, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = ringY;
+  ring.renderOrder = 4;
+  scene.add(ring);
+
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(ringR, ringR * 1.05, 128),
+    new THREE.MeshBasicMaterial({
+      color: 0xd8b98a, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = ringY - 0.0002;
+  halo.renderOrder = 4;
+  scene.add(halo);
 
   // ------------------------------------------------------------------ water
   // The water body is the classified mask, resampled to the terrain grid and
@@ -306,18 +298,7 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
       mesh.visible = (w[k] || 0) > 0.01;
     }
 
-    // massing responds to the flood state: submerged bases go dark, and the
-    // blocks flagged as vulnerable lean while the water is at its peak
-    const relief = Math.max(terrain.zmax - terrain.zmin, 1);
-    const peak = 1 - Math.abs(t - 0.5) * 2;
-    for (const m of masses) {
-      const dmg = m.userData.damage;
-      m.material.color.setHex(0xd8b98a);
-      m.material.color.lerp(new THREE.Color(0x6f5a41), 0.55 * peak * dmg);
-      m.rotation.z = 0.045 * peak * dmg;
-      m.position.y = m.userData.baseY * (1 - 0.22 * peak * dmg);
-    }
-    return { lvl, submerge: Math.min(1, peak) };
+    return { lvl };
   }
 
   function resize() {
@@ -345,10 +326,6 @@ export async function createDiorama(container, { siteId, epochTextures, onEpoch 
     for (const mesh of Object.values(waterMeshes)) mesh.material.uniforms.uTime.value = time;
     if (fallback) fallback.material.uniforms.uTime.value = time;
 
-    for (const m of masses) {
-      const wob = Math.sin(time * 0.7 + m.userData.rnd * 6.28) * 0.0004;
-      m.position.y += wob * 0.0;
-    }
     controls.update();
     renderer.render(scene, camera);
   }

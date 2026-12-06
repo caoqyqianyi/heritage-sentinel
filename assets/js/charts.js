@@ -13,16 +13,35 @@ const SAND = '#d8b98a';
 const WATER = '#4f9fcb';
 const ALERT = '#e2955f';
 
-const MONO = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+// Chart labels use the site's short name, not the first word of its inscribed
+// title: "Old Towns of Djenné" would otherwise be labelled "Old".
+const SHORT = {
+  mohenjodaro: 'Mohenjo-daro',
+  chanchan: 'Chan Chan',
+  timbuktu: 'Timbuktu',
+  djenne: 'Djenné'
+};
+const shortName = s => s.short || SHORT[s.id] || s.name;
 
-function prep(canvas, height) {
+const MONO = "500 11px Inter, -apple-system, sans-serif";
+
+// The three figures are mounted into a container div, not a canvas that already
+// exists in the markup: create the canvas here, and size it from the container.
+function prep(host, height) {
+  let canvas = host instanceof HTMLCanvasElement ? host : host.querySelector('canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    host.appendChild(canvas);
+  }
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  const w = canvas.parentElement.clientWidth;
+  const w = Math.max(240, host.clientWidth || canvas.parentElement.clientWidth || 640);
   const h = height;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
+  canvas.style.display = 'block';
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
@@ -72,7 +91,7 @@ export function waterChart(canvas, sites) {
       }
       label(ctx, e.water_pct.toFixed(0), x + barW / 2, y - 5, ei === 1 ? INK : MUTED, 'center');
     });
-    label(ctx, s.short || s.name.split(' ')[0], gx, h - pad.b + 16, MUTED, 'center');
+    label(ctx, shortName(s), gx, h - pad.b + 16, MUTED, 'center');
     label(ctx, s.country.slice(0, 12), gx, h - pad.b + 29, 'rgba(234,229,219,.32)', 'center');
   });
 
@@ -108,12 +127,13 @@ export function changeChart(canvas, sites) {
     ];
     let y = pad.t + plotH;
     for (const [v, col] of parts) {
-      const bh = (v / max) * plotH;
+      // a 2 km² sliver against a 320 km² bar is a hairline: keep it visible
+      const bh = Math.max(1.5, (v / max) * plotH);
       ctx.fillStyle = col;
       ctx.fillRect(gx, y - bh, gw, bh);
       y -= bh;
     }
-    label(ctx, s.short || s.name.split(' ')[0], gx, h - pad.b + 18, MUTED);
+    label(ctx, shortName(s), gx, h - pad.b + 18, MUTED);
     label(ctx, `+${Math.round(c.water_gain_km2)} km²`, gx, h - pad.b + 32, INK);
     label(ctx, `core ${c.core_water_change_pct > 0 ? '+' : ''}${c.core_water_change_pct} pp`,
       gx, h - pad.b + 44, c.core_water_change_pct > 8 ? ALERT : 'rgba(234,229,219,.3)');
@@ -168,7 +188,7 @@ export function exposureChart(canvas, atlas, instrumented) {
     ctx.strokeStyle = ALERT;
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(x, pad.t + plotH); ctx.lineTo(x, pad.t + plotH + 8); ctx.stroke();
-    label(ctx, s.short || s.name, x + 3, pad.t + plotH + 20 - (i % 2) * 10, ALERT);
+    label(ctx, shortName(s), x + 3, pad.t + plotH + 20 - (i % 2) * 10, ALERT);
   });
 }
 
