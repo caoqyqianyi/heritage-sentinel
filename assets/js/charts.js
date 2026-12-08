@@ -6,11 +6,11 @@
  * them. All three read web/data/sites/*.json and web/data/atlas.json directly.
  */
 
-const INK = '#1b1813';
-const MUTED = 'rgba(27,24,19,.62)';
-const FAINT = 'rgba(27,24,19,.13)';
-const SAND = '#9a672c';
-const WATER = '#2f7ea6';
+const INK = '#101a1f';
+const MUTED = 'rgba(16,32,38,.62)';
+const FAINT = 'rgba(16,32,38,.13)';
+const SAND = '#a4542a';
+const WATER = '#1f6f8b';
 const ALERT = '#a94d1c';
 
 // Chart labels use the site's short name, not the first word of its inscribed
@@ -39,7 +39,9 @@ function prep(host, height) {
   const h = height;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
-  canvas.style.width = w + 'px';
+  // width in percent, not px: a fixed px width could outlive a layout change and
+  // push the whole page into horizontal scroll
+  canvas.style.width = '100%';
   canvas.style.height = h + 'px';
   canvas.style.display = 'block';
   const ctx = canvas.getContext('2d');
@@ -82,7 +84,7 @@ export function waterChart(canvas, sites) {
       const x = gx + (ei - 1) * (barW + 4) - barW / 2;
       const bh = plotH * Math.min(1, e.water_pct / max);
       const y = pad.t + plotH - bh;
-      const col = ei === 0 ? 'rgba(154,103,44,.45)' : ei === 1 ? WATER : 'rgba(47,126,166,.42)';
+      const col = ei === 0 ? 'rgba(164,84,42,.42)' : ei === 1 ? WATER : 'rgba(31,111,139,.34)';
       ctx.fillStyle = col;
       ctx.fillRect(x, y, barW, bh);
       if (ei === 1) {
@@ -92,11 +94,11 @@ export function waterChart(canvas, sites) {
       label(ctx, e.water_pct.toFixed(0), x + barW / 2, y - 5, ei === 1 ? INK : MUTED, 'center');
     });
     label(ctx, shortName(s), gx, h - pad.b + 16, MUTED, 'center');
-    label(ctx, s.country.slice(0, 12), gx, h - pad.b + 29, 'rgba(27,24,19,.42)', 'center');
+    label(ctx, s.country.slice(0, 12), gx, h - pad.b + 29, 'rgba(16,32,38,.44)', 'center');
   });
 
   // legend
-  legendRow(ctx, [['rgba(154,103,44,.45)', 'before'], [WATER, 'during'], ['rgba(47,126,166,.42)', 'after']], pad.l, 8);
+  legendRow(ctx, [['rgba(164,84,42,.42)', 'before'], [WATER, 'during'], ['rgba(31,111,139,.34)', 'after']], pad.l, 8);
 }
 
 /* legends are laid out from measured text, not from a guessed column width:
@@ -142,7 +144,7 @@ export function changeChart(canvas, sites) {
     label(ctx, shortName(s), gx, h - pad.b + 18, MUTED);
     label(ctx, `+${Math.round(c.water_gain_km2)} km²`, gx, h - pad.b + 32, INK);
     label(ctx, `core ${c.core_water_change_pct > 0 ? '+' : ''}${c.core_water_change_pct} pp`,
-      gx, h - pad.b + 44, c.core_water_change_pct > 8 ? ALERT : 'rgba(27,24,19,.38)');
+      gx, h - pad.b + 44, c.core_water_change_pct > 8 ? ALERT : 'rgba(16,32,38,.40)');
   });
 
   legendRow(ctx, [
@@ -175,7 +177,7 @@ export function exposureChart(canvas, atlas, instrumented) {
     const x = pad.l + (plotW / bins) * i;
     const bw = plotW / bins - 2;
     const bh = (n / yMax) * plotH;
-    ctx.fillStyle = 'rgba(154,103,44,.55)';
+    ctx.fillStyle = 'rgba(164,84,42,.45)';
     ctx.fillRect(x, pad.t + plotH - bh, bw, bh);
   });
 
@@ -185,7 +187,7 @@ export function exposureChart(canvas, atlas, instrumented) {
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + plotH); ctx.stroke();
     label(ctx, v, x, h - pad.b + 14, MUTED, 'center');
   }
-  label(ctx, 'composite exposure index', w - pad.r, h - pad.b + 28, 'rgba(27,24,19,.5)', 'right');
+  label(ctx, 'composite exposure index', w - pad.r, h - pad.b + 28, 'rgba(16,32,38,.52)', 'right');
 
   // The four instrumented sites all land in the lowest bin, so labelling them on
   // the axis would print four names on top of each other. Mark their true
@@ -200,18 +202,18 @@ export function exposureChart(canvas, atlas, instrumented) {
 
   const idxVals = instrumented.map(s => s.idx).filter(v => v != null);
   let ly = pad.t + 14;
-  label(ctx, 'instrumented sites', pad.l + plotW * 0.52, ly, 'rgba(27,24,19,.5)');
+  label(ctx, 'instrumented sites', pad.l + plotW * 0.52, ly, 'rgba(16,32,38,.52)');
   ly += 15;
   instrumented.forEach(s => {
     ctx.fillStyle = ALERT;
     ctx.fillRect(pad.l + plotW * 0.52, ly - 3.5, 3, 3);
-    label(ctx, shortName(s), pad.l + plotW * 0.52 + 10, ly, 'rgba(27,24,19,.7)');
+    label(ctx, shortName(s), pad.l + plotW * 0.52 + 10, ly, 'rgba(16,32,38,.72)');
     label(ctx, String(s.idx ?? 0), pad.l + plotW * 0.52 + 112, ly, ALERT, 'right');
     ly += 14;
   });
   if (idxVals.length) {
     label(ctx, `index ${Math.min(...idxVals)}–${Math.max(...idxVals)}`,
-      pad.l + plotW * 0.52, ly + 2, 'rgba(27,24,19,.38)');
+      pad.l + plotW * 0.52, ly + 2, 'rgba(16,32,38,.40)');
   }
 }
 
@@ -229,4 +231,10 @@ export function renderAll({ sites, atlas, instrumented }) {
     if (w3 && atlas) exposureChart(w3, atlas, instrumented);
   };
   window.addEventListener('resize', redraw);
+  // the cards are grid cells: watch them rather than the window, so a layout
+  // change that does not fire a window resize still gets a redraw
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(redraw);
+    [w1, w2, w3].filter(Boolean).forEach(el => ro.observe(el));
+  }
 }

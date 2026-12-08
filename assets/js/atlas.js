@@ -75,8 +75,24 @@ export async function createAtlas(opts) {
   function fit() {
     // Equal Earth spans roughly ±2.7 in x and ±1.32 in y
     baseScale = Math.min(W / 5.65, H / 2.85) * 0.94;
-    ox = W / 2 + tx;
-    oy = H / 2 + ty;
+    // tx / ty are applied once, inside toScreen(). Folding them into the origin
+    // as well doubled every pan and made the map slide away under the cursor
+    // while zooming.
+    ox = W / 2;
+    oy = H / 2;
+  }
+
+  // Keep the projected world over the panel: when it is wider than the canvas
+  // the pan may run to its edge, otherwise it stays centred. Without this a few
+  // wheel gestures at a corner could push the map out of the frame entirely.
+  const EXT_X = 2.82, EXT_Y = 1.42;
+  function clampPan() {
+    const halfW = EXT_X * baseScale * scale;
+    const halfH = EXT_Y * baseScale * scale;
+    const mx = Math.max(0, halfW - W / 2);
+    const my = Math.max(0, halfH - H / 2);
+    tx = Math.max(-mx, Math.min(mx, tx));
+    ty = Math.max(-my, Math.min(my, ty));
   }
 
   // ------------------------------------------------------------------- drawing
@@ -89,17 +105,17 @@ export async function createAtlas(opts) {
       }
       ctx.closePath();
     }
-    ctx.fillStyle = '#eceae5';
+    ctx.fillStyle = '#e8e5de';
     ctx.fill();
     ctx.lineWidth = 0.7;
-    ctx.strokeStyle = 'rgba(28,25,20,.22)';
+    ctx.strokeStyle = 'rgba(16,32,38,.20)';
     ctx.stroke();
   }
 
   function drawGraticule() {
     ctx.save();
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = 'rgba(28,25,20,.075)';
+    ctx.strokeStyle = 'rgba(16,32,38,.065)';
     for (let lon = -180; lon <= 180; lon += 30) {
       ctx.beginPath();
       for (let lat = -80; lat <= 80; lat += 4) {
@@ -152,7 +168,7 @@ export async function createAtlas(opts) {
       const s = on ? 5.4 : 4.2;
       ctx.beginPath();
       ctx.rect(-s / 2, -s / 2, s, s);
-      ctx.fillStyle = '#1b1813';
+      ctx.fillStyle = '#0e3440';
       ctx.fill();
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(255,255,255,.9)';
@@ -162,13 +178,13 @@ export async function createAtlas(opts) {
       // halo ring, pulse-free: this is a static drawing, not a dashboard
       ctx.beginPath();
       ctx.arc(x, y, on ? 11 : 8, 0, 6.2832);
-      ctx.strokeStyle = 'rgba(27,24,19,.35)';
+      ctx.strokeStyle = 'rgba(14,52,64,.32)';
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
       if (scale > 0.98 && W > 760) {
         ctx.font = '500 10px "Inter", system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(27,24,19,.78)';
+        ctx.fillStyle = 'rgba(14,52,64,.8)';
         ctx.textAlign = 'left';
         ctx.fillText(r.short || r.name.toUpperCase(), x + 13, y + 3);
       }
@@ -179,6 +195,7 @@ export async function createAtlas(opts) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     fit();
+    clampPan();
     drawGraticule();
     drawLand();
 
@@ -195,8 +212,9 @@ export async function createAtlas(opts) {
 
   function updateScaleBar() {
     if (!scaleEl) return;
-    // degrees of longitude per pixel at the equator, then to km
-    const kmPerPx = (5.65 / W) / baseScale / scale * 111.32;
+    // one world unit is 180° of longitude at the equator ≈ 7,100 km; the fit
+    // already folds W into baseScale, so dividing by W again reported "1 km"
+    const kmPerPx = 7100 / (baseScale * scale);
     const targetPx = 96;
     const raw = kmPerPx * targetPx;
     const nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]
@@ -294,12 +312,24 @@ export async function createAtlas(opts) {
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     const k = Math.exp(-e.deltaY * 0.0016);
     const next = Math.max(1, Math.min(14, scale * k));
+    // The point under the cursor has to stay under the cursor. Pan is measured
+    // from the centre of the panel (that is where the projection is pinned), so
+    // the cursor is expressed in the same frame before solving for the new pan.
+    const ux = mx - W / 2, uy = my - H / 2;
     const real = next / scale;
-    tx = mx - (mx - tx) * real;
-    ty = my - (my - ty) * real;
+    tx = ux - (ux - tx) * real;
+    ty = uy - (uy - ty) * real;
     scale = next;
+    if (scale <= 1.0001) { tx = 0; ty = 0; }
     draw();
   }, { passive: false });
+
+  // double-click returns to the fitted view; the interaction had no way back
+  canvas.addEventListener('dblclick', e => {
+    e.preventDefault();
+    scale = 1; tx = 0; ty = 0;
+    draw();
+  });
 
   // ------------------------------------------------------------------ detail
   function renderDetail(r) {

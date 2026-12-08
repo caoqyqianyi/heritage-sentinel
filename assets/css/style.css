@@ -29,20 +29,26 @@
 
 :root {
   --bg:        #ffffff;
-  --bg-2:      #ffffff;
+  --bg-2:      #fbfcfc;
   --panel:     #ffffff;
-  --panel-2:   #fcfcfc;
-  --line:      rgba(18, 18, 18, 0.12);
-  --line-2:    rgba(18, 18, 18, 0.22);
-  --ink:       #17181a;
-  --ink-2:     #48494b;
-  --muted:     #7c7d7e;
-  --sand:      #9a672c;
-  --sand-dim:  #c3a479;
-  --water:     #2f7ea6;
-  --water-2:   #1e5f80;
-  --alert:     #a94d1c;
-  --good:      #2c7357;
+  --panel-2:   #f4f8f9;
+  --line:      rgba(16, 32, 38, 0.11);
+  --line-2:    rgba(16, 32, 38, 0.22);
+  --ink:       #101a1f;
+  --ink-2:     #3d4a50;
+  --muted:     #6f7c82;
+  /* two accents, used sparingly: a deep sea teal for structure and numerals,
+     terracotta for the water's edge — the same warm/cool pair as the imagery */
+  --deep:      #12414f;
+  --deep-2:    #0c2f3a;
+  --sand:      #a4542a;
+  --sand-dim:  #d5a184;
+  --water:     #1f6f8b;
+  --water-2:   #14556c;
+  --tint:      #f3f8f9;
+  --tint-warm: #fcf4ee;
+  --alert:     #a23f18;
+  --good:      #2f7454;
   --radius:    2px;
   --maxw:      1280px;
   --colw:      1280px;
@@ -160,6 +166,12 @@ h1, h2, h3, h4 {
   gap: 24px;
   padding: 120px 0 72px;
   overflow: hidden;
+  /* a barely-there cool wash behind the globe: the page is still white, but the
+     instrument sits in light rather than on a blank sheet */
+  background:
+    radial-gradient(760px 520px at 74% 34%, rgba(18, 65, 79, .07), rgba(18, 65, 79, 0) 68%),
+    radial-gradient(520px 420px at 8% 12%, rgba(164, 84, 42, .045), rgba(164, 84, 42, 0) 70%),
+    linear-gradient(180deg, #ffffff 0, #f7fafb 140px, rgba(247, 250, 251, 0) 62%);
 }
 .hero::after {
   content: ""; position: absolute; inset: auto 0 0 0; height: 220px;
@@ -204,7 +216,7 @@ h1.title em { font-style: italic; color: var(--sand); letter-spacing: -0.024em; 
   transition: background .3s, border-color .3s, color .3s, transform .3s var(--ease);
 }
 .btn:hover { border-color: var(--sand); color: var(--sand); transform: translateY(-1px); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary { background: var(--deep); color: #f6fbfc; border-color: var(--deep); }
 .btn.primary:hover { background: var(--sand); border-color: var(--sand); color: #fdfbf6; }
 .btn svg { width: 13px; height: 13px; }
 
@@ -214,8 +226,8 @@ h1.title em { font-style: italic; color: var(--sand); letter-spacing: -0.024em; 
 }
 .hero-stats div { background: var(--bg); padding: 16px 18px 4px 0; }
 .hero-stats .n {
-  font-family: var(--display); font-weight: 600; font-size: 24px; color: var(--ink);
-  line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  font-family: var(--display); font-weight: 600; font-size: 26px; color: var(--deep);
+  line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.022em;
 }
 .hero-stats .k { font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
@@ -231,17 +243,24 @@ section { position: relative; z-index: 1; }
   display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 40px; align-items: end; padding: 96px 0 40px;
   border-top: 1px solid var(--line);
+  position: relative;
+}
+/* a short terracotta rule sits on the section hairline; it is the only place
+   the warm accent is allowed to draw a line of its own */
+.section-head::before {
+  content: ""; position: absolute; left: 0; top: -1px;
+  width: 64px; height: 2px; background: var(--sand);
 }
 .section-head h2 { font-size: clamp(30px, 3.6vw, 46px); max-width: 19ch; font-weight: 600; letter-spacing: -0.022em; }
 .section-head p { margin: 0; color: var(--ink-2); max-width: 56ch; font-size: 15.5px; }
 .section-num {
   font-family: var(--mono); font-size: 11px; letter-spacing: .18em;
-  color: var(--sand-dim); margin-bottom: 14px; display: block;
+  color: var(--sand); margin-bottom: 14px; display: block;
 }
 
 /* -------------------------------------------------------------------- steps */
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.step { background: var(--bg-2); padding: 30px 28px 34px; }
+.step { background: var(--tint); padding: 30px 28px 34px; }
 .step h3 { font-size: 21px; margin-bottom: 10px; }
 .step p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 18px; }
 .step .idx { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--sand); display: block; margin-bottom: 22px; }
@@ -259,8 +278,8 @@ section { position: relative; z-index: 1; }
   gap: 1px; background: var(--line); border: 1px solid var(--line);
   height: min(78vh, 720px);
 }
-.atlas-rail, .atlas-side { background: var(--bg-2); padding: 20px; overflow-y: auto; }
-.atlas-stage { position: relative; background: var(--bg-2); overflow: hidden; }
+.atlas-rail, .atlas-side { background: #f7fafb; padding: 20px; overflow-y: auto; }
+.atlas-stage { position: relative; background: #f1f7f9; overflow: hidden; }
 .atlas-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
 .atlas-stage canvas:active { cursor: grabbing; }
 
@@ -319,7 +338,7 @@ input[type="range"]::-moz-range-thumb {
 .atlas-meta {
   position: absolute; left: 16px; bottom: 14px; display: flex; gap: 16px;
   font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;
-  text-transform: uppercase; color: rgba(18,18,18,.45); pointer-events: none;
+  text-transform: uppercase; color: rgba(16,32,38,.5); pointer-events: none;
 }
 .compass {
   position: absolute; right: 14px; bottom: 40px; width: 54px; height: 54px;
@@ -344,14 +363,22 @@ input[type="range"]::-moz-range-thumb {
    share the same edges, so the eye reads them as a pair rather than as two
    unrelated panels. */
 .site {
+  /* The satellite window and the terrain model sit side by side on one line:
+     two equal columns, a shared media height, and stretch alignment so both
+     cards finish on the same edge instead of one running 70 px longer. */
+  --media-h: clamp(260px, 33vw, 420px);
   border-top: 1px solid var(--line);
   padding: 72px 0 88px;
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 30px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 24px;
+  align-items: stretch;
   max-width: var(--colw); margin: 0 auto;
 }
-.site-media { width: 100%; display: flex; justify-content: center; }
-.site-media > .viewer { width: 100%; }
+.site > .site-head,
+.site > .figures,
+.site > .note { grid-column: 1 / -1; }
+.site-media { min-width: 0; display: flex; flex-direction: column; }
+.site-media > .viewer { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .site-head { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
 .site-head .num { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--sand-dim); }
 .site-head h3 { font-size: clamp(28px, 3vw, 40px); margin: 10px 0 8px; }
@@ -363,7 +390,7 @@ input[type="range"]::-moz-range-thumb {
    measure as the atlas and the hero. 16:10 keeps a 1280-wide chapter from
    turning into a 960 px tower; the property sits at the centre of the crop, so
    trimming the top and bottom never moves it out of frame. */
-.viewer-img { position: relative; aspect-ratio: 16 / 10; max-height: 68vh; }
+.viewer-img { position: relative; flex: 1 1 auto; min-height: var(--media-h); }
 .viewer-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease); }
 .viewer-img img.on { opacity: 1; }
 .viewer-img .overlay { mix-blend-mode: screen; }
@@ -394,9 +421,10 @@ input[type="range"]::-moz-range-thumb {
 }
 .layer-tools button[aria-pressed="true"] { color: #fdfbf6; background: var(--sand); border-color: var(--sand); }
 
-/* 4:3 rather than square: a square panel was tall enough on a laptop to push
-   the metrics and the reading text a full screen below the viewer. */
-.diorama { position: relative; aspect-ratio: 16 / 10; max-height: 68vh; }
+/* Both panels share one media band (--media-h on .site); the imagery column
+   stretches to whatever height the 3D column needs, so the two cards close on
+   the same line. */
+.diorama { position: relative; height: var(--media-h); }
 .diorama canvas { display: block; width: 100%; height: 100%; }
 .diorama .hint {
   position: absolute; left: 12px; bottom: 12px;
@@ -412,15 +440,18 @@ input[type="range"]::-moz-range-thumb {
 }
 .diorama .badge3d {
   position: absolute; left: 12px; top: 12px;
-  font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
-  color: rgba(255,252,244,.9); background: rgba(24,21,17,.6); padding: 5px 8px;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-2); background: rgba(255,255,255,.55); padding: 4px 7px;
+  border: 1px solid rgba(16,32,38,.10); border-radius: 2px;
+  box-shadow: 0 1px 6px rgba(16,32,38,.06);
   backdrop-filter: blur(4px);
 }
 /* ------------------------------------------------- why these four sites */
 #sites .section-head { max-width: var(--colw); margin: 0 auto; }
 .why {
-  max-width: var(--colw); margin: 40px auto 8px; padding: 26px 0 4px;
-  border-top: 1px solid var(--line);
+  max-width: var(--colw); margin: 40px auto 8px; padding: 28px 30px 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--sand);
+  background: linear-gradient(180deg, var(--tint), #ffffff 82%);
 }
 .why-lead {
   font-family: var(--display); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55;
@@ -431,7 +462,7 @@ input[type="range"]::-moz-range-thumb {
   display: grid; grid-template-columns: minmax(0, 22ch) minmax(0, 1fr);
   gap: 4px 28px; padding: 16px 0; border-top: 1px solid var(--line);
 }
-.why-row:last-child { border-bottom: 1px solid var(--line); }
+.why-row:last-child { border-bottom: 0; }
 .why-name {
   font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--ink); line-height: 1.9;
@@ -497,10 +528,15 @@ input[type="range"]::-moz-range-thumb {
   width: 10px; height: 10px; border-radius: 50%;
   border: 1.5px solid var(--sand); background: rgba(255,255,255,.6);
 }
+/* glass, not a plate: the name has to stay legible over both pale desert and
+   dark water without masking the terrain it is naming */
 .dio-pin .name {
-  font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--ink); background: rgba(255,255,255,.9); padding: 3px 7px;
-  border: 1px solid rgba(28,25,20,.14); white-space: nowrap;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase;
+  font-weight: 500; color: var(--ink); background: rgba(255,255,255,.56); padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,.55); border-radius: 2px; white-space: nowrap;
+  box-shadow: 0 1px 5px rgba(16,32,38,.18);
+  backdrop-filter: blur(4px) saturate(1.15);
+  -webkit-backdrop-filter: blur(4px) saturate(1.15);
 }
 
 .timeline {
@@ -514,15 +550,17 @@ input[type="range"]::-moz-range-thumb {
 .tl-marks span { font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: #5f6a6e; }
 
 .figures { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.fig { background: var(--bg-2); padding: 18px 20px; }
-.fig .v { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--ink); }
+.fig { background: var(--bg-2); padding: 18px 20px; position: relative; }
+/* the four rows are one table: a hairline cap in ink marks the top of it */
+.figures { border-top: 2px solid var(--deep); }
+.fig .v { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--deep); }
 .fig .v small { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .08em; margin-left: 4px; }
 .fig .k { font-family: var(--mono); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); margin-top: 9px; }
 
 .note p { max-width: 82ch; }
 .note { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 40px; }
 .note p { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; }
-.note .nbs { border-left: 1px solid var(--line-2); padding-left: 22px; }
+.note .nbs { border-left: 2px solid var(--sand-dim); padding: 16px 18px 16px 22px; background: var(--tint-warm); }
 .note .nbs h4 { font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--sand); margin-bottom: 12px; font-weight: 400; }
 .note .nbs p { font-size: 13.5px; color: var(--ink-2); }
 
@@ -548,7 +586,7 @@ input[type="range"]::-moz-range-thumb {
 .method-list b { display: block; font-weight: 500; color: var(--ink); font-size: 14px; margin-bottom: 3px; }
 .method-list span { color: var(--muted); font-size: 13px; }
 
-.limits { background: var(--panel); border: 1px solid var(--line); padding: 26px 28px; }
+.limits { background: var(--tint-warm); border: 1px solid rgba(164,84,42,.18); border-left: 3px solid var(--sand); padding: 26px 28px; }
 .limits h4 { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--alert); margin-bottom: 14px; font-weight: 400; }
 .limits ul { margin: 0; padding-left: 16px; }
 .limits li { color: var(--ink-2); font-size: 13.5px; margin-bottom: 9px; }
@@ -559,7 +597,7 @@ input[type="range"]::-moz-range-thumb {
 .provenance td:first-child { color: var(--ink); white-space: nowrap; }
 
 /* ------------------------------------------------------------------- footer */
-footer { border-top: 1px solid var(--line); padding: 56px 0 64px; margin-top: 40px; }
+footer { border-top: 1px solid var(--line); padding: 56px 0 64px; margin-top: 40px; background: linear-gradient(180deg, rgba(243,248,249,0), var(--tint) 120px); }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
 footer h5 { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 400; }
 footer p, footer li { color: var(--muted); font-size: 13px; }
@@ -591,11 +629,18 @@ footer a:hover { color: var(--sand); }
   .hero { grid-template-columns: 1fr; padding-top: 92px; }
   .hero-canvas { height: 46svh; order: -1; }
   .hero-copy { padding-left: 32px; }
-  .site { grid-template-columns: 1fr; }
+  .site-head { grid-column: 1 / -1; }
   .note, .chart-grid, .method-grid { grid-template-columns: 1fr; }
   .section-head { grid-template-columns: 1fr; gap: 18px; }
   .steps { grid-template-columns: 1fr; }
   .figures { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 700px) {
+  .site { grid-template-columns: 1fr; }
+  .site .site-media > .viewer { height: auto; }
+  .viewer-img { min-height: 0; aspect-ratio: 16 / 10; }
+  .diorama { height: auto; aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 720px) {
