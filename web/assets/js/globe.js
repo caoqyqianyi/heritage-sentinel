@@ -114,7 +114,7 @@ export function createGlobe(container, { landUrl, sites = [] }) {
   const grid = new THREE.Mesh(
     new THREE.SphereGeometry(R * 1.001, 36, 24),
     new THREE.MeshBasicMaterial({
-      color: 0x1b1813, wireframe: true, transparent: true, opacity: 0.055
+      color: 0x0e3440, wireframe: true, transparent: true, opacity: 0.055
     })
   );
   globe.add(grid);
@@ -138,7 +138,7 @@ export function createGlobe(container, { landUrl, sites = [] }) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(landToPoints(gj, 1.1), 3));
     dots = new THREE.Points(geo, new THREE.PointsMaterial({
-      color: 0x2e3a39, size: 0.0132, sizeAttenuation: true,
+      color: 0x1f6f8b, size: 0.0132, sizeAttenuation: true,
       transparent: true, opacity: 0.72, depthWrite: false
     }));
     dots.renderOrder = 2;
@@ -154,7 +154,7 @@ export function createGlobe(container, { landUrl, sites = [] }) {
         R * 1.004 * Math.sin(phi) * Math.sin(theta)
       );
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: halo, color: 0x2f7ea6, transparent: true, opacity: 0.85,
+        map: halo, color: 0x12414f, transparent: true, opacity: 0.85,
         depthWrite: false, blending: THREE.NormalBlending
       }));
       sprite.position.copy(v);

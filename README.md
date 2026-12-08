@@ -64,22 +64,18 @@ narrowed by search, archetype and a minimum index.*
 
 ![A site chapter](docs/screenshots/03-site-chapter.jpg)
 
-*A site chapter. Mohenjo-daro in the August 2022 flood, with the water share and the pass date
-burned into the frame. The ring marks the property centroid and the compass is fixed north-up,
-because the analysis window is a north-up crop in EPSG:4326; the before/during/after tabs and the
-water and change overlays sit under it.*
+*A site chapter. The satellite window and the terrain model sit on one line and share an edge:
+Sentinel-2 true colour on the left, the Copernicus DEM relief with the classified water draped over
+it on the right. The ring marks the property centroid and the compass is fixed north-up, because
+the analysis window is a north-up crop in EPSG:4326. The before/during/after tabs drive the imagery;
+the timeline below the terrain moves the water surface between the same three passes.*
 
-![The 3D diorama](docs/screenshots/04-diorama-mohenjodaro.png)
-
-*The 3D diorama. Copernicus DEM terrain, Sentinel-2 texture, and the classified water body draped
-on the terrain itself. Drag to orbit; the timeline moves the surface between the three passes. The
-rose turns with the camera — it is computed each frame by projecting world north, not by reading an
-azimuth — and the site label tracks the centroid on the ground.*
-
-![Djenné, September 2023](docs/screenshots/06-diorama-djenne.png)
+![Djenné, September 2023](docs/screenshots/04-djenne-chapter.jpg)
 
 *Djenné. The Bani fills the floodplain west of the town while the inner Niger channels stay
-visible — the difference between a wet season and a flood is exactly this comparison.*
+visible — the difference between a wet season and a flood is exactly this comparison. In the
+terrain model the water sits on the elevation surface, so the town reads as a low mound inside its
+own flood.*
 
 ![The three figures](docs/screenshots/05-analysis.png)
 
