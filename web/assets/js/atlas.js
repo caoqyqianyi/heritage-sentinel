@@ -26,12 +26,15 @@ function project(lon, lat) {
   ];
 }
 
+// Five hues, not five browns: the archetypes have to be separable at 8 px, so
+// they are spread around the wheel (amber, blue, green, violet, graphite)
+// instead of being tinted versions of the same earth tone.
 const ARCH = [
-  ['Coastal lowland', '#b07a34'],
-  ['Riverine floodplain', '#2f7ea6'],
-  ['Coastal hinterland', '#3f7d63'],
-  ['Low inland basin', '#a8563a'],
-  ['Upland interior', '#6f675c']
+  ['Coastal lowland', '#c8861c'],
+  ['Riverine floodplain', '#2d6fb5'],
+  ['Coastal hinterland', '#2b8a63'],
+  ['Low inland basin', '#8a4f9e'],
+  ['Upland interior', '#5a6672']
 ];
 const ARCH_COLOR = Object.fromEntries(ARCH);
 
@@ -43,6 +46,32 @@ export async function createAtlas(opts) {
 
   const ctx = canvas.getContext('2d');
   const stage = canvas.parentElement;
+
+  // A reading card that floats on the map itself. Above 1100 px the side panel
+  // carries this detail; below it that panel is hidden, and without the card a
+  // click on a property produced no visible answer at all.
+  const pop = document.createElement('div');
+  pop.className = 'atlas-pop';
+  pop.innerHTML = '<button class="x" type="button" aria-label="Close">×</button>'
+    + '<div class="body detail"></div>';
+  stage.appendChild(pop);
+  pop.querySelector('.x').addEventListener('click', () => {
+    selected = null;
+    renderDetail(null);
+    draw();
+  });
+
+  // Zooming had no visible way back; a labelled control beats a hidden gesture.
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.className = 'atlas-reset';
+  resetBtn.textContent = 'Reset view';
+  resetBtn.hidden = true;
+  resetBtn.addEventListener('click', () => {
+    scale = 1; tx = 0; ty = 0;
+    draw();
+  });
+  stage.appendChild(resetBtn);
 
   const [land, atlas, instrumented] = await Promise.all([
     fetch(landUrl).then(r => r.json()),
@@ -148,11 +177,28 @@ export async function createAtlas(opts) {
       const [x, y] = toScreen(r.lon, r.lat);
       r.p = [x, y];
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
-      const rad = dotRadius(r);
+      const isSel = selected && selected.id === r.id;
+      const isHov = hover && hover.id === r.id;
+      const rad = dotRadius(r) + (isSel ? 1.6 : isHov ? 0.9 : 0);
+      const col = ARCH_COLOR[r.arch] || '#5a6672';
+      // selection keeps a ring on the dot, so the map itself shows what the
+      // card is talking about after the pointer has moved away
+      if (isSel) {
+        ctx.beginPath();
+        ctx.arc(x, y, rad + 4.5, 0, 6.2832);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
       ctx.beginPath();
       ctx.arc(x, y, rad, 0, 6.2832);
-      ctx.fillStyle = (ARCH_COLOR[r.arch] || '#6f675c') + 'd9';
+      ctx.fillStyle = col + 'ee';
       ctx.fill();
+      if (isHov) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255,255,255,.95)';
+        ctx.stroke();
+      }
     }
   }
 
@@ -204,6 +250,7 @@ export async function createAtlas(opts) {
     drawPinned();
     updateCount(list.length);
     updateScaleBar();
+    resetBtn.hidden = scale <= 1.001;
   }
 
   function updateCount(n) {
@@ -275,7 +322,9 @@ export async function createAtlas(opts) {
       draw();
       return;
     }
+    const prev = hover;
     hover = hitTest(mx, my);
+    if (hover !== prev) draw();
     canvas.style.cursor = hover ? 'pointer' : 'grab';
     if (hover && tooltipEl) {
       tooltipEl.textContent = hover.pinned
@@ -333,13 +382,16 @@ export async function createAtlas(opts) {
 
   // ------------------------------------------------------------------ detail
   function renderDetail(r) {
-    if (!detailEl) return;
+    const body = pop.querySelector('.body');
+    if (!detailEl && !body) return;
     if (!r) {
-      detailEl.className = 'detail-empty';
-      detailEl.textContent = 'Select a property on the map to read its exposure profile.';
+      if (detailEl) {
+        detailEl.className = 'detail-empty';
+        detailEl.textContent = 'Select a property on the map to read its exposure profile.';
+      }
+      pop.classList.remove('on');
       return;
     }
-    detailEl.className = 'detail';
     const arch = r.pinned ? 'Instrumented here' : r.arch;
     const d = [
       ['Country', r.country || '—'],
@@ -350,7 +402,7 @@ export async function createAtlas(opts) {
       ['Archetype', arch]
     ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 
-    detailEl.innerHTML = `
+    const html = `
       <h3>${r.name}</h3>
       <div class="country">${r.country || ''}</div>
       ${r.idx != null ? `<div class="idx-big">${r.idx}</div><div class="idx-cap">composite exposure index</div>` : ''}
@@ -358,6 +410,26 @@ export async function createAtlas(opts) {
       ${r.pinned
         ? `<a class="link-sites" href="#site-${r.id}">Open the ${r.name} chapter →</a>`
         : `<p class="detail-empty" style="margin-top:20px;font-size:11.5px">Screened only. A high index means "check this one", not "this one will flood".</p>`}`;
+
+    if (detailEl) { detailEl.className = 'detail'; detailEl.innerHTML = html; }
+
+    // the floating card is a summary, not the whole profile: on a narrow screen
+    // it has to sit in a corner without burying the map
+    const pairs = [
+      ['Country', r.country || '—'],
+      ['Elevation', r.elev != null ? `${Math.round(r.elev)} m` : '—'],
+      ['To coast', r.d_coast != null ? `${Math.round(r.d_coast)} km` : '—'],
+      ['To river', r.d_river != null ? `${Math.round(r.d_river)} km` : '—']
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    body.innerHTML = `
+      <h3>${r.name}</h3>
+      <div class="country">${arch}</div>
+      ${r.idx != null ? `<div class="row"><span class="idx-big">${r.idx}</span><span class="idx-cap">exposure index</span></div>` : ''}
+      <dl>${pairs}</dl>
+      ${r.pinned ? `<a class="link-sites" href="#site-${r.id}">Open the chapter →</a>` : ''}`;
+    pop.classList.add('on');
+    body.querySelectorAll('a[href^="#site-"]').forEach(a =>
+      a.addEventListener('click', () => pop.classList.remove('on')));
   }
 
   // ------------------------------------------------------------------- rails

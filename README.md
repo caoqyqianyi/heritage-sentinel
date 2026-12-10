@@ -60,7 +60,9 @@ runtime dependency beyond a vendored copy of three.js.
 ![The atlas](docs/screenshots/02-atlas.png)
 
 *The atlas. 1,114 properties on an Equal Earth graticule, coloured by exposure archetype and
-narrowed by search, archetype and a minimum index.*
+narrowed by search, archetype and a minimum index. Every dot is a control: click one for its
+profile, scroll to zoom, drag to pan, and the selected dot keeps a ring so the map still shows what
+the card is describing.*
 
 ![A site chapter](docs/screenshots/03-site-chapter.jpg)
 
