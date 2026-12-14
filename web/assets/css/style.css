@@ -335,6 +335,16 @@ input[type="range"]::-moz-range-thumb {
 }
 .range-val { font-family: var(--mono); font-size: 11px; color: var(--ink-2); min-width: 30px; text-align: right; }
 
+.atlas-more {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line);
+}
+.atlas-more .btn { flex: none; white-space: nowrap; }
+.atlas-more p {
+  margin: 0; max-width: 62ch; font-size: 13.5px; color: var(--ink-2); line-height: 1.6;
+}
+
 .atlas-meta {
   position: absolute; left: 16px; bottom: 14px; display: flex; gap: 16px;
   font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;

@@ -64,6 +64,13 @@ narrowed by search, archetype and a minimum index. Every dot is a control: click
 profile, scroll to zoom, drag to pan, and the selected dot keeps a ring so the map still shows what
 the card is describing.*
 
+The screen also exists as its own project —
+**[Where the water will arrive first](https://caoqyqianyi.github.io/water-arrives-first/)** — with a
+full viewport, a sortable table and CSV/GeoJSON export of all 1,114 rows. It takes a different job
+seriously: this page is a narrative with four deep dives, that one is a tool you can filter and
+export from. The data and the index are identical, and the check script in that repository
+re-derives every score from the same file.
+
 ![A site chapter](docs/screenshots/03-site-chapter.jpg)
 
 *A site chapter. The satellite window and the terrain model sit on one line and share an edge:
